@@ -1,0 +1,62 @@
+{% if power %}
+<div class="stat-grid power-stats">
+  <div class="stat-tile">
+    <div class="header-label">AHORA</div>
+    <div class="stat-big">{% if power.current_w is not none %}{{ power.current_w }}<span class="stat-unit">W</span>{% else %}&mdash;{% endif %}</div>
+    <div class="power-sub">{% if power.current_w is none %}SIN LECTURA RECIENTE{% elif power.avg_w is not none %}MEDIA 24H {{ power.avg_w }} W &middot; PICO {{ power.peak_w }} W{% endif %}</div>
+  </div>
+  <div class="stat-tile">
+    <div class="header-label">HOY</div>
+    <div class="stat-big">{{ '%.2f' | format(power.today_kwh) }}<span class="stat-unit">kWh</span></div>
+    <div class="power-sub">{% if power.today_eur is not none %}{{ '%.2f' | format(power.today_eur) }} &euro;{% endif %}</div>
+  </div>
+  <div class="stat-tile">
+    <div class="header-label">ESTE MES</div>
+    <div class="stat-big">{{ power.month_kwh }}<span class="stat-unit">kWh</span></div>
+    <div class="power-sub">{% if power.month_eur is not none %}{{ '%.2f' | format(power.month_eur) }} &euro; &middot; {% endif %}DATOS DESDE {{ power.since }}</div>
+  </div>
+  <div class="stat-tile">
+    <div class="header-label">ESTIMADO 30 D&Iacute;AS</div>
+    <div class="stat-big">{% if power.estimate_kwh is not none %}{{ power.estimate_kwh }}<span class="stat-unit">kWh</span>{% else %}&mdash;{% endif %}</div>
+    <div class="power-sub">{% if power.estimate_eur is not none %}{{ '%.2f' | format(power.estimate_eur) }} &euro; &middot; {% endif %}AL RITMO DE LAS &Uacute;LTIMAS 24H</div>
+  </div>
+</div>
+
+<div class="power-charts">
+  <div class="chart-block">
+    <div class="chart-header"><span>POTENCIA (W) &mdash; &Uacute;LTIMAS 24 H</span></div>
+    <div class="chart-body">
+      <div class="chart-axis">
+        {% for tick in power.chart.ticks %}<span>{{ tick }}</span>{% endfor %}
+      </div>
+      <div class="chart-plot">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+          {% for points in power.chart.segments %}
+          <polyline points="{{ points }}" class="chart-line-cpu"></polyline>
+          {% endfor %}
+        </svg>
+        <div class="chart-hover">
+          {% for label in power.chart.hover %}<span title="{{ label }}"></span>{% endfor %}
+        </div>
+      </div>
+    </div>
+    <div class="chart-xaxis">
+      <span>-24H</span><span>-18H</span><span>-12H</span><span>-6H</span><span>NOW</span>
+    </div>
+  </div>
+
+  <div class="chart-block">
+    <div class="chart-header"><span>ENERG&Iacute;A POR D&Iacute;A (kWh) &mdash; &Uacute;LTIMOS 30</span></div>
+    <div class="power-days">
+      {% for day in power.days %}
+      <div class="dns-bar-wrap" title="{{ day.label }}"><div class="dns-bar" style="height: {{ day.height_pct }}%"></div></div>
+      {% endfor %}
+    </div>
+    <div class="dns-bars-caption"><span>-30D</span><span>HOY</span></div>
+  </div>
+</div>
+{% elif configured %}
+<p class="muted">Todav&iacute;a no hay lecturas del enchufe. Se guarda una por minuto; si esto no cambia, revisa SHELLY_BASE_URL y SHELLY_PASSWORD.</p>
+{% else %}
+<p class="muted">Sin enchufe configurado (SHELLY_BASE_URL en .env).</p>
+{% endif %}

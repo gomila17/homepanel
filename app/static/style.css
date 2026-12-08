@@ -662,6 +662,52 @@ a:hover {
   padding-left: 34px;
 }
 
+/* Power consumption */
+
+.console-grid-power {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.stat-grid.power-stats {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+
+.power-sub {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  margin-top: 6px;
+  min-height: 12px;
+}
+
+.power-charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
+.chart-hover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+.chart-hover span {
+  flex: 1;
+}
+
+.chart-hover span:hover {
+  background: rgba(255, 255, 255, .08);
+}
+
+.power-days {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 118px;
+  margin-top: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
 /* Network / security */
 
 .ns-row {

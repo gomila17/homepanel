@@ -22,6 +22,7 @@ Elegido para minimizar dependencias y footprint, manteniendo el código legible.
 3. **Vikunja** — tareas/proyectos
 4. **Uptime Kuma** — baja prioridad, solo si aporta al cruzar datos
 5. **NPM / AdGuard / Cloudflare Tunnel** — paridad con Homepage
+6. **Consumo eléctrico (Shelly Gen2+)** — potencia y kWh del enchufe de los servidores; como el enchufe no guarda histórico, la app lo lee cada minuto y lo guarda en `data/shelly.db`
 
 Fuera de alcance: Vaultwarden más allá de un simple healthcheck (el cifrado E2E hace inviable extraer datos reales).
 

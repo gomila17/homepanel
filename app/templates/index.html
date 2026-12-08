@@ -31,6 +31,17 @@
     </section>
   </div>
 
+  <div class="console-grid console-grid-power">
+    <section class="panel">
+      <div class="panel-header">
+        <span class="label">CONSUMO EL&Eacute;CTRICO</span>
+      </div>
+      <div id="power" class="panel-body" hx-get="/partials/power" hx-trigger="load, every 60s">
+        <p class="muted">Cargando consumo...</p>
+      </div>
+    </section>
+  </div>
+
   <div class="console-grid console-grid-bottom">
     <section class="panel">
       <div class="panel-header">

@@ -1,4 +1,5 @@
 import asyncio
+from contextlib import asynccontextmanager, suppress
 from urllib.parse import urlparse
 
 from fastapi import FastAPI, Request
@@ -6,9 +7,19 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from app import __version__, config
-from app.integrations import adguard, apps, cloudflare, n8n, npm, proxmox, vikunja, weather
+from app.integrations import adguard, apps, cloudflare, n8n, npm, proxmox, shelly, vikunja, weather
 
-app = FastAPI(title="homepanel")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    sampler = asyncio.create_task(shelly.sample_forever()) if shelly._configured() else None
+    yield
+    if sampler:
+        sampler.cancel()
+        with suppress(asyncio.CancelledError):
+            await sampler
+
+
+app = FastAPI(title="homepanel", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 templates = Jinja2Templates(directory="app/templates")
 
@@ -20,6 +31,7 @@ INTEGRATIONS_CONFIGURED = [
     cloudflare._configured(),
     npm._configured(),
     apps._configured(),
+    shelly._configured(),
 ]
 
 
@@ -86,6 +98,16 @@ async def lan_apps(request: Request):
         request,
         "partials/applications.html",
         {"apps": app_list, "empty_hint": "LAN_APPS_JSON"},
+    )
+
+
+# Plain def: FastAPI runs it in a thread, so reading SQLite doesn't block the loop.
+@app.get("/partials/power")
+def power(request: Request):
+    return templates.TemplateResponse(
+        request,
+        "partials/power.html",
+        {"power": shelly.get_history(), "configured": shelly._configured()},
     )
 
 
