@@ -51,6 +51,19 @@ NPM_PASSWORD = _env("NPM_PASSWORD")
 OPENWEATHER_API_KEY = _env("OPENWEATHER_API_KEY")
 OPENWEATHER_LOCATION = _env("OPENWEATHER_LOCATION")
 
+def _env_float(name: str) -> float | None:
+    try:
+        return float(_env(name).replace(",", "."))
+    except ValueError:
+        return None
+
+
+SHELLY_BASE_URL = _env("SHELLY_BASE_URL")
+SHELLY_PASSWORD = _env("SHELLY_PASSWORD")
+SHELLY_DB_PATH = _env("SHELLY_DB_PATH", "data/shelly.db")
+ELECTRICITY_EUR_PER_KWH = _env_float("ELECTRICITY_EUR_PER_KWH")
+TIMEZONE = _env("TIMEZONE", "Europe/Madrid")
+
 APPS = _env_json_list("APPS_JSON")
 LAN_APPS = _env_json_list("LAN_APPS_JSON")
 EXTERNAL_LINKS = _env_json_list("EXTERNAL_LINKS_JSON")
