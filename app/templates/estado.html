@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}homepanel &middot; estado{% endblock %}
+
+{% block content %}
+<main>
+  <div class="console-grid console-grid-top">
+    {% for id, title, url in [
+      ("system-telemetry", "SYSTEM TELEMETRY", "/partials/system-telemetry"),
+      ("network-security", "NETWORK / SECURITY", "/partials/network-security"),
+      ("infrastructure", "INFRASTRUCTURE", "/partials/infrastructure")] %}
+    <section class="panel">
+      <div class="panel-header"><span class="label">{{ title }}</span></div>
+      <div id="{{ id }}" class="panel-body" data-refresh="{{ url }}" data-every="30">
+        <p class="muted">Cargando&hellip;</p>
+      </div>
+    </section>
+    {% endfor %}
+  </div>
+
+  <div class="console-grid console-grid-single">
+    <section class="panel">
+      <div class="panel-header"><span class="label">CONSUMO EL&Eacute;CTRICO</span></div>
+      <div id="power" class="panel-body" data-refresh="/partials/power" data-every="60">
+        <p class="muted">Cargando consumo&hellip;</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="console-grid console-grid-single">
+    <section class="panel console-short">
+      <div class="panel-header"><span class="label">N8N WORKFLOW EXECUTIONS</span></div>
+      <div id="n8n" class="panel-body" data-refresh="/partials/n8n-executions" data-every="30">
+        <p class="muted">Cargando ejecuciones de n8n&hellip;</p>
+      </div>
+    </section>
+  </div>
+</main>
+{% endblock %}

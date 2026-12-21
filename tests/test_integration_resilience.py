@@ -18,7 +18,7 @@ import httpx
 import pytest
 
 from app import config
-from app.integrations import adguard, cloudflare, n8n, npm, proxmox, vikunja, weather
+from app.integrations import adguard, cloudflare, n8n, npm, proxmox, weather
 
 
 def _empty_ok(method: str, url) -> httpx.Response:
@@ -58,12 +58,6 @@ def test_n8n_survives_empty_body(monkeypatch, empty_response):
     monkeypatch.setattr(config, "N8N_BASE_URL", "http://n8n.example.com")
     monkeypatch.setattr(config, "N8N_API_KEY", "key")
     assert asyncio.run(n8n.get_recent_executions()) == []
-
-
-def test_vikunja_survives_empty_body(monkeypatch, empty_response):
-    monkeypatch.setattr(config, "VIKUNJA_BASE_URL", "http://vikunja.example.com")
-    monkeypatch.setattr(config, "VIKUNJA_API_TOKEN", "token")
-    assert asyncio.run(vikunja.get_open_tasks()) == []
 
 
 def test_npm_survives_empty_body(monkeypatch, empty_response):

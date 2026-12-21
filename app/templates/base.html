@@ -5,16 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}homepanel{% endblock %}</title>
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
-  <script src="https://unpkg.com/htmx.org@1.9.12"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/style.css?v={{ app_version }}">
+  {% block head %}{% endblock %}
 </head>
 <body>
   <header class="console-header">
     <div class="header-brand">
-      <span class="header-status-dot" style="background: var(--ok); box-shadow: 0 0 10px var(--ok)"></span>
       <div>
         <div class="brand-title">HOMELAB <span class="sep">//</span> OPERATIONS CONSOLE</div>
         <div class="brand-subtitle">PRIVATE INFRASTRUCTURE{% if location_label %} &middot; {{ location_label }}{% endif %}</div>
@@ -22,173 +21,39 @@
     </div>
 
     <div class="header-status">
-      <span class="header-label">SYSTEM STATUS</span>
-      <span class="status-badge ok">
-        <span class="dot"></span>NOMINAL
+      <span class="status-badge {{ badge.css }}" id="status-badge">
+        <span class="dot"></span><span id="status-text">{{ badge.text }}</span>
       </span>
     </div>
 
-    <div class="header-stats">
-      <div class="header-stat">
-        <div class="header-label">NODE</div>
-        <div class="stat-value">{{ node_name }}</div>
-      </div>
-      <div class="header-stat">
-        <div class="header-label">SERVICES</div>
-        <div class="stat-value">{{ services_configured }} / {{ services_total }} CONFIGURED</div>
-      </div>
-    </div>
+    <nav class="header-nav">
+      <a href="/"{% if page == "home" %} aria-current="page"{% endif %}>INICIO</a>
+      <a href="/estado"{% if page == "status" %} aria-current="page"{% endif %}>ESTADO</a>
+    </nav>
 
     <div class="header-clock">
       <div>
         <div class="header-label" id="clock-date">&mdash;</div>
-        <div class="clock-time" id="clock-time">--:--:--<span class="clock-tz" id="clock-tz">UTC</span></div>
+        <div class="clock-time" id="clock-time">--:--:--</div>
       </div>
     </div>
 
-    <div class="header-weather" id="weather" hx-get="/partials/weather" hx-trigger="load, every 600s">
-      <div class="header-label">&mdash;</div>
-      <div class="stat-value">Cargando&hellip;</div>
-    </div>
-
-    {% if external_links %}
-    <div class="header-quicklinks">
-      <button
-        type="button"
-        id="quicklinks-toggle"
-        class="quicklinks-toggle"
-        aria-label="Accesos rapidos"
-        aria-expanded="false"
-        aria-controls="quicklinks-panel"
-      >
-        <span class="grid-icon"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span>
-      </button>
-      <div class="quicklinks-panel" id="quicklinks-panel" hidden>
-        {% for link in external_links %}
-        <a href="{{ link.url }}" target="_blank" rel="noopener" class="quicklink-card">
-          <img src="https://icons.duckduckgo.com/ip3/{{ link.domain }}.ico" alt="" class="quicklink-icon" loading="lazy" />
-          <span class="quicklink-name">{{ link.name }}</span>
-        </a>
-        {% endfor %}
-      </div>
-    </div>
-    {% endif %}
+    <div class="header-weather" data-refresh="/partials/weather" data-every="600"></div>
   </header>
 
-  <div class="search-bar">
-    <span class="search-label">SEARCH //</span>
-    <input
-      type="text"
-      id="search-input"
-      class="search-input"
-      placeholder="Nombre de app, o ENTER para buscar en Google"
-      autocomplete="off"
-      autofocus
-    />
-    <span class="search-hint" id="search-hint">LISTO</span>
-    <span class="search-caret"></span>
-  </div>
+  {% for error in catalog.errors %}
+  <div class="banner">{{ error }}. Se usa la &uacute;ltima versi&oacute;n buena.</div>
+  {% endfor %}
 
   <div class="page-content">
     {% block content %}{% endblock %}
   </div>
 
   <footer class="app-footer">
-    <span>HOMEPANEL &middot; LOCAL</span>
+    <span>HOMEPANEL &middot; LOCAL &middot; ENLACES: {{ catalog.source }}</span>
     <span>BUILD v{{ app_version }}</span>
   </footer>
 
-  <script>
-    const DAYS = ["DOM", "LUN", "MAR", "MIE", "JUE", "VIE", "SAB"];
-    const MONTHS = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"];
-    const pad = n => String(n).padStart(2, "0");
-
-    function tickClock() {
-      const t = new Date();
-      document.getElementById("clock-time").firstChild.textContent =
-        `${pad(t.getHours())}:${pad(t.getMinutes())}:${pad(t.getSeconds())}`;
-      document.getElementById("clock-date").textContent =
-        `${DAYS[t.getDay()]} ${pad(t.getDate())} ${MONTHS[t.getMonth()]} ${t.getFullYear()}`;
-      const offsetMin = -t.getTimezoneOffset();
-      document.getElementById("clock-tz").textContent =
-        `UTC${offsetMin >= 0 ? "+" : "-"}${Math.abs(offsetMin / 60)}`;
-    }
-
-    tickClock();
-    setInterval(tickClock, 1000);
-
-    // Apps configured by domain (APPS_JSON): the search bar doubles as a launcher,
-    // matching the un-implemented behavior from the original mockup.
-    const LAUNCHER_APPS = {{ launcher_apps | tojson }};
-    const searchInput = document.getElementById("search-input");
-    const searchHint = document.getElementById("search-hint");
-
-    function findApp(query) {
-      const q = query.trim().toLowerCase();
-      if (!q) return null;
-      return LAUNCHER_APPS.find(a => a.name.toLowerCase().startsWith(q)) || null;
-    }
-
-    function updateHint() {
-      const q = searchInput.value;
-      const match = findApp(q);
-      if (match) {
-        searchHint.textContent = "ENTER → " + match.name;
-      } else if (q.trim()) {
-        searchHint.textContent = "ENTER → BUSCAR EN GOOGLE";
-      } else {
-        searchHint.textContent = "LISTO";
-      }
-    }
-
-    searchInput.addEventListener("input", updateHint);
-
-    searchInput.addEventListener("keydown", e => {
-      if (e.key !== "Enter") return;
-      const q = searchInput.value.trim();
-      if (!q) return;
-      const match = findApp(q);
-      const url = match ? match.url : "https://www.google.com/search?q=" + encodeURIComponent(q);
-      window.open(url, "_blank");
-    });
-
-    // Global shortcut to jump back into the search bar without reaching for the mouse,
-    // since this page is meant to be used as a browser homepage.
-    document.addEventListener("keydown", e => {
-      if (e.key !== "/" || document.activeElement === searchInput) return;
-      e.preventDefault();
-      searchInput.focus();
-    });
-
-    searchInput.focus();
-
-    // Quick-links grid (external services unrelated to the homelab), toggled like
-    // Chrome's own app launcher button.
-    const quicklinksToggle = document.getElementById("quicklinks-toggle");
-    const quicklinksPanel = document.getElementById("quicklinks-panel");
-
-    function closeQuicklinks() {
-      if (quicklinksPanel.hidden) return;
-      quicklinksPanel.hidden = true;
-      quicklinksToggle.setAttribute("aria-expanded", "false");
-    }
-
-    if (quicklinksToggle) {
-      quicklinksToggle.addEventListener("click", e => {
-        e.stopPropagation();
-        const willOpen = quicklinksPanel.hidden;
-        quicklinksPanel.hidden = !willOpen;
-        quicklinksToggle.setAttribute("aria-expanded", String(willOpen));
-      });
-
-      document.addEventListener("click", e => {
-        if (!quicklinksPanel.hidden && !quicklinksPanel.contains(e.target)) closeQuicklinks();
-      });
-
-      document.addEventListener("keydown", e => {
-        if (e.key === "Escape") closeQuicklinks();
-      });
-    }
-  </script>
+  <script src="/static/app.js?v={{ app_version }}"></script>
 </body>
 </html>

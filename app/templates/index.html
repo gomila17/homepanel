@@ -2,82 +2,44 @@
 
 {% block content %}
 <main>
-  <div class="console-grid console-grid-top">
-    <section class="panel">
-      <div class="panel-header">
-        <span class="label">SYSTEM TELEMETRY</span>
-      </div>
-      <div id="system-telemetry" class="panel-body" hx-get="/partials/system-telemetry" hx-trigger="load, every 30s">
-        <p class="muted">Cargando telemetr&iacute;a del host...</p>
-      </div>
-    </section>
-
-    <section class="panel">
-      <div class="panel-header">
-        <span class="label">NETWORK / SECURITY</span>
-      </div>
-      <div id="network-security" class="panel-body" hx-get="/partials/network-security" hx-trigger="load, every 30s">
-        <p class="muted">Cargando estado de red...</p>
-      </div>
-    </section>
-
-    <section class="panel">
-      <div class="panel-header">
-        <span class="label">INFRASTRUCTURE</span>
-      </div>
-      <div id="infrastructure" class="panel-body" hx-get="/partials/infrastructure" hx-trigger="load, every 30s">
-        <p class="muted">Cargando infraestructura...</p>
-      </div>
-    </section>
+  <div class="search-bar">
+    <label class="search-label" for="search-input">SEARCH //</label>
+    <input type="text" id="search-input" class="search-input" placeholder="App, enlace o b&uacute;squeda" autocomplete="off">
+    <span class="search-hint" id="search-hint">/ PARA BUSCAR</span>
   </div>
 
-  <div class="console-grid console-grid-power">
-    <section class="panel">
-      <div class="panel-header">
-        <span class="label">CONSUMO EL&Eacute;CTRICO</span>
-      </div>
-      <div id="power" class="panel-body" hx-get="/partials/power" hx-trigger="load, every 60s">
-        <p class="muted">Cargando consumo...</p>
-      </div>
-    </section>
-  </div>
+  {% if catalog.external %}
+  <nav class="external-bar" aria-label="Enlaces externos">
+    {% for link in catalog.external %}
+    <a href="{{ link.url }}" target="_blank" rel="noopener" class="external-link" data-search="{{ link.name | lower }}" data-name="{{ link.name }}">
+      <span class="external-mark" aria-hidden="true">{{ link.name[:2] }}</span>{{ link.name }}
+    </a>
+    {% endfor %}
+  </nav>
+  {% endif %}
 
-  <div class="console-grid console-grid-bottom">
-    <section class="panel">
-      <div class="panel-header">
-        <span class="label">N8N WORKFLOW EXECUTIONS</span>
+  {% for group in catalog.groups %}
+  <section class="panel app-group">
+    <div class="panel-header"><span class="label">{{ group.name | upper }}</span></div>
+    <div class="tiles">
+      {% for app in group.apps %}
+      <div class="tile {{ states[app.number] }}" data-url="{{ app.url }}" data-name="{{ app.name }}"
+           data-search="{{ (app.name ~ ' ' ~ app.description ~ ' ' ~ group.name) | lower }}">
+        <a class="tile-main" href="{{ app.url }}" target="_blank" rel="noopener">
+          <span class="tile-name">{{ app.name }}</span>
+          <span class="tile-description">{{ app.description }}</span>
+          <span class="tile-down">SIN RESPUESTA</span>
+        </a>
+        <span class="tile-dot" aria-hidden="true"></span>
+        {% if app.alt_url %}
+        <a class="tile-alt" href="{{ app.alt_url }}" target="_blank" rel="noopener" title="Abrir {{ app.name }} por IP">IP</a>
+        {% endif %}
       </div>
-      <div id="n8n" class="panel-body" hx-get="/partials/n8n-executions" hx-trigger="load, every 30s">
-        <p class="muted">Cargando ejecuciones de n8n...</p>
-      </div>
-    </section>
-
-    <section class="panel">
-      <div class="panel-header">
-        <span class="label">VIKUNJA</span>
-      </div>
-      <div id="vikunja" class="panel-body" hx-get="/partials/vikunja" hx-trigger="load, every 30s">
-        <p class="muted">Cargando tareas de Vikunja...</p>
-      </div>
-    </section>
-
-    <section class="panel">
-      <div class="panel-header">
-        <span class="label">APPLICATIONS</span>
-      </div>
-      <div id="applications" class="panel-body" hx-get="/partials/applications" hx-trigger="load, every 30s">
-        <p class="muted">Cargando aplicaciones...</p>
-      </div>
-    </section>
-
-    <section class="panel">
-      <div class="panel-header">
-        <span class="label">LAN ACCESS</span>
-      </div>
-      <div id="lan-apps" class="panel-body" hx-get="/partials/lan-apps" hx-trigger="load, every 30s">
-        <p class="muted">Cargando accesos LAN...</p>
-      </div>
-    </section>
-  </div>
+      {% endfor %}
+    </div>
+  </section>
+  {% else %}
+  <section class="panel"><p class="muted">Sin aplicaciones configuradas (apps.json o APPS_JSON en .env).</p></section>
+  {% endfor %}
 </main>
 {% endblock %}

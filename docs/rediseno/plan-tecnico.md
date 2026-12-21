@@ -4,7 +4,7 @@ Acompaña a [propuesta.md](propuesta.md). Nada de esto está programado.
 
 ## Stack
 
-**El actual sirve**: FastAPI, Jinja2, htmx, SQLite y systemd en la LXC. Son dos pantallas de lectura para una persona; una SPA o un paso de compilación no aportan nada. No entra ninguna dependencia nueva (`tomllib` no hace falta: la configuración es JSON).
+**El actual sirve**: FastAPI, Jinja2, SQLite y systemd en la LXC. Son dos pantallas de lectura para una persona; una SPA o un paso de compilación no aportan nada. No entra ninguna dependencia nueva (`tomllib` no hace falta: la configuración es JSON).
 
 ## Arquitectura
 
@@ -12,7 +12,7 @@ Acompaña a [propuesta.md](propuesta.md). Nada de esto está programado.
 navegador ──► homepanel (LXC propia, :8000)
                 ├─ /            HTML completo: apps y externos ya incluidos
                 ├─ /estado      HTML con la última foto en memoria
-                ├─ /partials/…  htmx, cada 30–60 s
+                ├─ /partials/…  fragmentos, cada 30–60 s
                 │
                 ├─ configuración   /etc/homepanel/apps.json, externos.json
                 ├─ sondeo de apps  cada 30 s (propio, sin Pulse)
@@ -98,7 +98,7 @@ Sigue valiendo: solo LAN y Tailscale, sin Proxy Host ni túnel.
 
 ## Sin dependencias de internet
 
-htmx y IBM Plex Mono se sirven desde `static/` (ambos permiten redistribuirlos; incluir su licencia). Los iconos de DuckDuckGo se cambian por iniciales.
+htmx se ha sustituido en la fase 1 por unas líneas en `static/app.js`. IBM Plex Mono se servirá desde `static/` (su licencia permite redistribuirla; incluirla); **pendiente**: hoy sigue viniendo de Google Fonts. Los iconos de DuckDuckGo se cambian por iniciales.
 
 ## Pruebas
 
