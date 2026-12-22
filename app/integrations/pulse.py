@@ -20,6 +20,8 @@ from app import config
 log = logging.getLogger(__name__)
 
 CYCLE_SECONDS = 60
+# A rejected token won't fix itself: don't hammer Pulse with it.
+DENIED_SECONDS = 15 * 60
 # A section not refreshed for this long is old, whatever Pulse said back then.
 OLD_AFTER_SECONDS = 3 * CYCLE_SECONDS
 MAX_PAGES = 5
@@ -32,10 +34,10 @@ _snapshot: dict[str, dict] = {}
 
 
 class PulseError(Exception):
-    def __init__(self, message: str, *, retry_after: int = 0, denied: bool = False):
+    def __init__(self, message: str, *, retry_after: int = 0, rejected: bool = False):
         super().__init__(message)
         self.retry_after = retry_after
-        self.denied = denied
+        self.rejected = rejected
 
 
 def configured() -> bool:
@@ -62,9 +64,9 @@ async def _get(client: httpx.AsyncClient, path: str, **params):
     except httpx.HTTPError:
         raise PulseError("Pulse no responde") from None
     if response.status_code == 401:
-        raise PulseError("token caducado o revocado", denied=True)
+        raise PulseError("token caducado o revocado", rejected=True)
     if response.status_code == 403:
-        raise PulseError("el token no tiene este permiso", denied=True)
+        raise PulseError("el token no tiene este permiso")
     if response.status_code == 429:
         try:
             wait = int(response.headers.get("Retry-After", ""))
@@ -95,7 +97,10 @@ async def _fetch_machines(client) -> list[dict]:
 
 async def _fetch_history(client) -> dict:
     """Today's CPU of each host, by machine id."""
-    machines = _snapshot.get("machines", {}).get("data") or []
+    machines = _snapshot.get("machines", {}).get("data")
+    if machines is None:
+        # An empty answer here would count as data received.
+        raise PulseError("sin lista de máquinas")
     return {
         m["id"]: await _get(client, f"machines/{m['id']}/history", metric="cpu", period="day")
         for m in machines
@@ -155,14 +160,16 @@ async def refresh(client: httpx.AsyncClient | None = None) -> int:
         verify=config.PULSE_CA_FILE or True,
         trust_env=False,
     )
-    wait, denied = CYCLE_SECONDS, 0
     try:
         for name in SECTIONS:
             try:
                 data = await _FETCHERS[name](client)
             except PulseError as error:
+                if error.rejected:
+                    # The same token would be rejected for everything else.
+                    _fail(SECTIONS, str(error))
+                    return DENIED_SECONDS
                 _fail([name], str(error))
-                denied += error.denied
                 if error.retry_after:
                     return max(error.retry_after, CYCLE_SECONDS)
             except (KeyError, TypeError, ValueError, AttributeError):
@@ -172,10 +179,7 @@ async def refresh(client: httpx.AsyncClient | None = None) -> int:
     finally:
         if owned:
             await client.aclose()
-    # A rejected token won't fix itself: don't hammer Pulse with it.
-    if denied == len(SECTIONS):
-        wait = 15 * 60
-    return wait
+    return CYCLE_SECONDS
 
 
 def _fail(names, message: str) -> None:
@@ -194,7 +198,14 @@ async def refresh_forever() -> None:
             # Only the type: an exception text could carry request details.
             log.error("could not refresh from Pulse: %s", type(error).__name__)
             _fail(SECTIONS, "no se puede consultar Pulse")
-        await asyncio.sleep(wait)
+        await _pause(wait)
+
+
+async def _pause(seconds: int) -> None:
+    """Wait, but not after the token file has been replaced."""
+    token, end = _token(), time.monotonic() + seconds
+    while (left := end - time.monotonic()) > 0 and _token() == token:
+        await asyncio.sleep(min(left, 10))
 
 
 # --- What the pages show -----------------------------------------------------
@@ -432,6 +443,8 @@ def _attention(result: dict, down_apps: list[str], failed: list) -> list[dict]:
         items += [
             {"level": "warning", "title": f"{labels[name]}: {s[2] or 'dato antiguo'}", "detail": "Pulse"}
             for name, s in failed
+            # The history depends on the machine list: one notice is enough.
+            if not (name == "history" and any(n == "machines" for n, _ in failed))
         ]
     for host in result["hosts"]:
         if host["disk_pct"] is not None and host["disk_pct"] > 85:

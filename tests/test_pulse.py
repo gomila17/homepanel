@@ -135,7 +135,7 @@ def test_problems_and_warnings():
     assert pulse.view(["TV"])["badge"]["text"] == "PROBLEMA"
 
 
-@pytest.mark.parametrize("status,wait", [(401, 900), (403, 900), (429, 90), (503, 60)])
+@pytest.mark.parametrize("status,wait", [(401, 900), (403, 60), (429, 90), (503, 60)])
 def test_errors_keep_the_last_data_and_slow_down(status, wait):
     refresh()
     assert refresh(status=status) == wait
@@ -144,6 +144,27 @@ def test_errors_keep_the_last_data_and_slow_down(status, wait):
     assert view["hosts"][0]["cpu_pct"] is None
     # A 429 ends the round at once: what wasn't asked again is still recent.
     assert view["incidents"]["ok"] is (status == 429)
+
+
+def test_rejected_token_is_tried_once_and_nothing_counts_as_data():
+    seen = []
+    assert refresh(status=401, seen=seen) == 900
+    assert len(seen) == 1
+    view = pulse.view([])
+    assert view["all_failed"] and view["last"] == ""
+    assert view["badge"]["text"] == "SIN DATOS"
+    assert [a["title"] for a in view["attention"]] == ["token caducado o revocado"]
+
+
+def test_a_new_token_ends_the_wait():
+    async def run():
+        waiting = asyncio.create_task(pulse._pause(900))
+        await asyncio.sleep(0)
+        with open(config.PULSE_TOKEN_FILE, "w") as file:
+            file.write("another")
+        await asyncio.wait_for(waiting, timeout=20)
+
+    asyncio.run(run())
 
 
 def test_never_guesses_the_plug():
