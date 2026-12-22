@@ -1,8 +1,8 @@
 # Despliegue
 
 homepanel corre en una **LXC dedicada en Proxmox**, no como stack de Portainer en
-`docker-host`. Es deliberado: este dashboard agrega datos de n8n, Proxmox
-y demás, así que si viviera en `docker-host` se caería junto con Docker — justo
+`docker-host`. Es deliberado: este dashboard dice qué
+responde en el homelab, así que si viviera en `docker-host` se caería junto con Docker — justo
 cuando más falta haría. Ver [decisión completa](README.md#despliegue).
 
 Actualización automática: un timer de systemd en la propia LXC hace `git fetch`
@@ -65,7 +65,15 @@ usuario `homepanel`. Sin ellos se usan las listas del `.env`.
 4. Añade `PULSE_BASE_URL=https://<nombre-de-pulse>` a `.env` y reinicia
    `homepanel`. La URL tiene que ser `https`.
 
-Para volver a los paneles anteriores, quita `PULSE_BASE_URL` y reinicia.
+Sin `PULSE_BASE_URL` o sin token, `/estado` solo muestra la red.
+
+### Al pasar a la 1.0.0
+
+homepanel ya no consulta Proxmox, n8n, Vikunja ni el Shelly. Después de actualizar:
+
+1. Borra de `/opt/homepanel/.env` las variables `PROXMOX_*`, `N8N_*`, `VIKUNJA_*` y `SHELLY_*`.
+2. Revoca en Proxmox el token que usaba homepanel, si nada más lo usa.
+3. `data/shelly.db` no se borra: guarda el consumo anterior a Pulse.
 
 ## 4. Instalar los servicios de systemd
 

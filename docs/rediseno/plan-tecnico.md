@@ -156,6 +156,8 @@ Fuera Proxmox, n8n, Vikunja y Shelly (código, variables, `.env.example`, prueba
 
 **Hecho:** ninguna variable ni petición a los servicios retirados; token de Proxmox revocado; monitor de homepanel en Kuma si Toni quiere cambiar su decisión de no tenerlo; documentación actualizada.
 
+Comprobado el 22 dic 2026 antes de retirar: consumo del 13 al 21 dic, 12,746 kWh en el lector propio y 12,744 kWh en Pulse (diferencia diaria máxima del 0,5 %); CPU, RAM y disco de `homelab` coincidentes con Proxmox y las 8 máquinas presentes; con Pulse parado, aviso correcto sin ceros ni errores 500, y la caída apareció en «Incidencias». `minipc` no se comparó contra su Proxmox. La semana de uso de la fase 1 no se esperó.
+
 ### Fase 4: opcional
 
 Copias y procesos (depende de fuentes nuevas en Pulse) y después el inventario de versiones. Sincronizar la lista de apps desde Logbook.
