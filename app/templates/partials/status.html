@@ -1,0 +1,101 @@
+{% if pulse %}
+{% macro pct(label, value, warn_over=85) %}
+<div class="stat-tile">
+  <div class="header-label">{{ label }}</div>
+  <div class="stat-big {{ 'warn' if value is not none and value > warn_over }}">{% if value is not none %}{{ value }}<span class="stat-unit">%</span>{% else %}&mdash;{% endif %}</div>
+  <div class="meter"><div class="meter-fill {{ 'warn' if value is not none and value > warn_over }}" style="width: {{ value or 0 }}%"></div></div>
+</div>
+{% endmacro %}
+
+<div class="console-grid console-grid-single">
+  <section class="panel">
+    <div class="panel-header"><span class="label">ATENCI&Oacute;N</span></div>
+    {% for item in pulse.attention %}
+    <div class="status-row">
+      <span>{{ item.title }}<small>{{ item.detail }}</small></span>
+      <span class="{{ 'error' if item.level == 'problem' else 'warn' }}">{{ "PROBLEMA" if item.level == "problem" else "AVISO" }}</span>
+    </div>
+    {% else %}
+    <div class="status-row"><span>Nada que mirar<small>sin incidencias abiertas ni avisos</small></span><span class="ok">OK</span></div>
+    {% endfor %}
+  </section>
+</div>
+
+<div class="console-grid console-grid-hosts">
+  {% for host in pulse.hosts %}
+  <section class="panel">
+    <div class="panel-header">
+      <span class="label">{{ host.name | upper }}</span>
+      <a class="meta" href="{{ pulse.url }}" target="_blank" rel="noopener">{% if host.current %}PULSE{% else %}&Uacute;LTIMO {{ host.last or "SIN DATOS" }}{% endif %} &#8599;</a>
+    </div>
+    <div class="stat-grid">{{ pct("CPU", host.cpu_pct) }}{{ pct("RAM", host.ram_pct) }}{{ pct("DISCO", host.disk_pct) }}</div>
+    {% if host.cpu_lines %}
+    <div class="chart-block">
+      <div class="chart-header"><span>CPU &mdash; HOY (0&ndash;100 %)</span></div>
+      <div class="chart-body">
+        <div class="chart-plot short">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+            {% for points in host.cpu_lines %}<polyline points="{{ points }}" class="chart-line-cpu"></polyline>{% endfor %}
+          </svg>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+    {% for guest in host.guests %}
+    <div class="status-row">
+      <span>{{ guest.name }}<small>{{ guest.kind }}</small></span>
+      <span>{% if guest.ram_pct is not none %}<span class="dim">RAM {{ guest.ram_pct }} % &middot; </span>{% endif %}<span class="{{ guest.css }}">{{ guest.state }}</span></span>
+    </div>
+    {% endfor %}
+  </section>
+  {% else %}
+  <section class="panel"><p class="muted">Sin datos de m&aacute;quinas en Pulse todav&iacute;a.</p></section>
+  {% endfor %}
+</div>
+
+<div class="console-grid console-grid-hosts">
+  <section class="panel">
+    <div class="panel-header"><span class="label">CONSUMO</span><a class="meta" href="{{ pulse.url }}" target="_blank" rel="noopener">PULSE &#8599;</a></div>
+    {% if pulse.energy.available %}
+    <div class="stat-grid">
+      <div class="stat-tile">
+        <div class="header-label">AHORA</div>
+        <div class="stat-big">{% if pulse.energy.power_w is not none %}{{ pulse.energy.power_w }}<span class="stat-unit">W</span>{% else %}&mdash;{% endif %}</div>
+        <div class="power-sub">{% if pulse.energy.power_w is none and pulse.energy.last %}&Uacute;LTIMA LECTURA {{ pulse.energy.last }}{% endif %}</div>
+      </div>
+      <div class="stat-tile">
+        <div class="header-label">HOY</div>
+        <div class="stat-big">{{ pulse.energy.today }}<span class="stat-unit">kWh</span></div>
+      </div>
+      <div class="stat-tile">
+        <div class="header-label">ESTE MES</div>
+        <div class="stat-big">{{ pulse.energy.month }}<span class="stat-unit">kWh</span></div>
+        <div class="power-sub">{% if pulse.energy.month_eur is not none %}{{ "%.2f" | format(pulse.energy.month_eur) }} &euro;{% endif %}</div>
+      </div>
+    </div>
+    <div class="chart-block">
+      <div class="power-days">
+        {% for day in pulse.energy.bars %}
+        <div class="dns-bar-wrap" title="{{ day.label }}"><div class="dns-bar" style="height: {{ day.height_pct }}%"></div></div>
+        {% endfor %}
+      </div>
+      <div class="dns-bars-caption"><span>-30D</span><span>HOY</span></div>
+    </div>
+    {% else %}
+    <p class="muted">{{ pulse.energy.error or "Sin datos de consumo todavía." }}</p>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <div class="panel-header"><span class="label">INCIDENCIAS RECIENTES</span></div>
+    {% for incident in pulse.incidents["items"] %}
+    <div class="status-row">
+      <span>{{ incident.name }}<small>{{ incident.detected }}{% if incident.recovered %} &rarr; {{ incident.recovered }}{% endif %}</small></span>
+      <span class="{{ 'error' if incident.open else 'ok' }}">{{ "abierta" if incident.open else "recuperada" }}</span>
+    </div>
+    {% else %}
+    <p class="muted">{{ "Ninguna incidencia." if pulse.incidents.known else pulse.incidents.error or "Sin datos todavía." }}</p>
+    {% endfor %}
+  </section>
+</div>
+{% endif %}

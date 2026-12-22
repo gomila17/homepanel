@@ -1,0 +1,31 @@
+{% if pulse %}
+<div class="strip">
+  <a href="/estado">
+    <span class="header-label">M&Aacute;QUINAS</span>
+    {% set guests = pulse.hosts | map(attribute="guests") | sum(start=[]) %}
+    {% if pulse.hosts and pulse.hosts | selectattr("current") | list | length == pulse.hosts | length %}
+    <span class="strip-value">{{ pulse.hosts | length }} hosts &middot; {{ guests | selectattr("css", "equalto", "ok") | list | length }}/{{ guests | length }} guests en marcha</span>
+    {% else %}
+    <span class="strip-value dim">sin dato actual{% if pulse.last %} &middot; {{ pulse.last }}{% endif %}</span>
+    {% endif %}
+  </a>
+  <a href="/estado">
+    <span class="header-label">INCIDENCIAS</span>
+    {% if pulse.incidents.open %}
+    <span class="strip-value error">{{ pulse.incidents.open | length }} abierta{{ "s" if pulse.incidents.open | length > 1 }} &middot; {{ pulse.incidents.open[0].name }}</span>
+    {% elif pulse.incidents.ok %}
+    <span class="strip-value ok">ninguna abierta</span>
+    {% else %}
+    <span class="strip-value dim">sin datos</span>
+    {% endif %}
+  </a>
+  <a href="/estado">
+    <span class="header-label">CONSUMO</span>
+    {% if pulse.energy.power_w is not none %}
+    <span class="strip-value">{{ pulse.energy.power_w }} W ahora &middot; {{ pulse.energy.today }} kWh hoy</span>
+    {% else %}
+    <span class="strip-value dim">sin dato actual{% if pulse.energy.last %} &middot; {{ pulse.energy.last }}{% endif %}</span>
+    {% endif %}
+  </a>
+</div>
+{% endif %}

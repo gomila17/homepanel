@@ -28,7 +28,9 @@ Fuera de alcance: Vaultwarden más allá de un simple healthcheck (el cifrado E2
 ## Pantallas
 
 - **Inicio** (`/`): buscador, enlaces externos y las apps propias, cada una con un punto que dice si responde.
-- **Estado** (`/estado`): telemetría, red, infraestructura, consumo y n8n.
+- **Estado** (`/estado`): con Pulse configurado, lo que va mal, los dos hosts Proxmox y sus máquinas, consumo, incidencias, red y n8n. Sin Pulse, los paneles de Proxmox, red, infraestructura, consumo y n8n.
+
+Pulse se configura con `PULSE_BASE_URL` y un token de solo lectura ([DEPLOYMENT.md](DEPLOYMENT.md#conectar-pulse)).
 
 El rediseño completo y lo que queda por hacer está en [docs/rediseno/](docs/rediseno/propuesta.md).
 

@@ -41,5 +41,9 @@
   {% else %}
   <section class="panel"><p class="muted">Sin aplicaciones configuradas (apps.json o APPS_JSON en .env).</p></section>
   {% endfor %}
+
+  {% if pulse %}
+  <div class="panel" data-refresh="/partials/strip" data-every="30">{% include "partials/strip.html" %}</div>
+  {% endif %}
 </main>
 {% endblock %}

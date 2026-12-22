@@ -61,6 +61,12 @@ SHELLY_DB_PATH = _env("SHELLY_DB_PATH", "data/shelly.db")
 ELECTRICITY_EUR_PER_KWH = _env_float("ELECTRICITY_EUR_PER_KWH")
 TIMEZONE = _env("TIMEZONE", "Europe/Madrid")
 
+# Pulse's read-only API. Without both, the status screen keeps its old panels.
+PULSE_BASE_URL = _env("PULSE_BASE_URL")
+PULSE_TOKEN_FILE = _env("PULSE_TOKEN_FILE", "/etc/homepanel/pulse.token")
+PULSE_DEVICE_ID = _env("PULSE_DEVICE_ID")
+PULSE_CA_FILE = _env("PULSE_CA_FILE")
+
 # Where apps.json and externos.json live (see app/links.py).
 CONFIG_DIR = _env("HOMEPANEL_CONFIG_DIR", "/etc/homepanel")
 

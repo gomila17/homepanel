@@ -148,6 +148,8 @@ Pantalla de inicio nueva, `links.py`, barra externa, buscador, móvil, recursos 
 
 **Hecho:** los dos hosts y sus guests coinciden con Proxmox; el consumo de 7 días completos difiere menos de un 2 % del de homepanel; parar Pulse un momento (con permiso de Toni) deja el aviso correcto sin ceros ni errores 500; una caída real o de prueba en Kuma aparece en «Incidencias».
 
+Programada (0.10.0) sin la fase 0: las respuestas de ejemplo de las pruebas salen del código de Pulse, no de la instancia real. Queda fuera el aviso por certificado a menos de 15 días en el estado global, y los paneles de Red y del lector propio del Shelly siguen como estaban.
+
 ### Fase 3: limpieza (1.0.0)
 
 Fuera Proxmox, n8n, Vikunja y Shelly (código, variables, `.env.example`, pruebas). README, `DEPLOYMENT.md` y el runbook e inventario del homelab al día.
