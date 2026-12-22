@@ -50,6 +50,23 @@ Opcional: los enlaces de la pantalla de inicio en `/etc/homepanel/apps.json`
 y `externos.json` (formato en el [README](README.md#enlaces)), legibles por el
 usuario `homepanel`. Sin ellos se usan las listas del `.env`.
 
+## Conectar Pulse
+
+1. En el PC, desde el repo de Pulse, genera un token (no lo muestra, lo deja en el fichero):
+
+   ```bash
+   java -jar target/pulse-0.1.0-SNAPSHOT.jar consumer-token secrets/home-panel.token
+   ```
+
+2. En Pulse → «Consumidores», regístralo como `Home Panel` con los tres permisos
+   y 365 días. Apunta una tarea para renovarlo antes de que caduque.
+3. Copia el fichero a la LXC como `/etc/homepanel/pulse.token`, propietario
+   `root:homepanel`, permisos `640`.
+4. Añade `PULSE_BASE_URL=https://<nombre-de-pulse>` a `.env` y reinicia
+   `homepanel`. La URL tiene que ser `https`.
+
+Para volver a los paneles anteriores, quita `PULSE_BASE_URL` y reinicia.
+
 ## 4. Instalar los servicios de systemd
 
 ```bash

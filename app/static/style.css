@@ -1083,3 +1083,93 @@ a:focus-visible {
     height: 44px;
   }
 }
+
+/* Status from Pulse */
+
+.page-content .console-grid-hosts {
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+}
+
+.page-content main > div + div,
+.page-content [data-refresh] > .console-grid + .console-grid {
+  margin-top: 12px;
+}
+
+.status-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-soft);
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.status-row:last-child {
+  border-bottom: none;
+}
+
+.status-row small {
+  display: block;
+  margin-top: 3px;
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+.status-row > span:last-child {
+  flex: none;
+  text-align: right;
+  font-size: 11px;
+}
+
+.ok {
+  color: var(--ok);
+}
+
+.error {
+  color: var(--error);
+}
+
+.dim {
+  color: var(--text-muted);
+}
+
+.chart-plot.short {
+  height: 60px;
+}
+
+.strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.strip a {
+  padding: 12px 14px;
+  border-right: 1px solid var(--border-soft);
+  color: var(--text-secondary);
+}
+
+.strip a:last-child {
+  border-right: none;
+}
+
+.strip a:hover {
+  background: var(--hover-bg);
+}
+
+.strip-value {
+  display: block;
+  margin-top: 5px;
+}
+
+@media (max-width: 600px) {
+  .strip {
+    grid-template-columns: 1fr;
+  }
+
+  .strip a {
+    border-right: none;
+    border-bottom: 1px solid var(--border-soft);
+  }
+}

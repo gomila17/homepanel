@@ -4,6 +4,29 @@
 
 {% block content %}
 <main>
+  {% if pulse %}
+  <div data-refresh="/partials/status" data-every="30">{% include "partials/status.html" %}</div>
+
+  <div class="console-grid console-grid-single">
+    <section class="panel">
+      <div class="panel-header"><span class="label">RED</span></div>
+      <div id="network-security" class="panel-body" data-refresh="/partials/network-security" data-every="30">
+        <p class="muted">Cargando&hellip;</p>
+      </div>
+    </section>
+  </div>
+
+  {# The own Shelly reader stays until its figures have been compared with Pulse's. #}
+  <div class="console-grid console-grid-single">
+    <section class="panel">
+      <div class="panel-header"><span class="label">CONSUMO &middot; LECTOR PROPIO (PARA COMPARAR CON PULSE)</span></div>
+      <div id="power" class="panel-body" data-refresh="/partials/power" data-every="60">
+        <p class="muted">Cargando consumo&hellip;</p>
+      </div>
+    </section>
+  </div>
+
+  {% else %}
   <div class="console-grid console-grid-top">
     {% for id, title, url in [
       ("system-telemetry", "SYSTEM TELEMETRY", "/partials/system-telemetry"),
@@ -26,6 +49,8 @@
       </div>
     </section>
   </div>
+
+  {% endif %}
 
   <div class="console-grid console-grid-single">
     <section class="panel console-short">
