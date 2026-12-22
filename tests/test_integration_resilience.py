@@ -18,7 +18,7 @@ import httpx
 import pytest
 
 from app import config
-from app.integrations import adguard, cloudflare, n8n, npm, proxmox, weather
+from app.integrations import adguard, cloudflare, npm, weather
 
 
 def _empty_ok(method: str, url) -> httpx.Response:
@@ -54,12 +54,6 @@ def test_weather_survives_empty_body(monkeypatch, empty_response):
     assert asyncio.run(weather.get_current()) is None
 
 
-def test_n8n_survives_empty_body(monkeypatch, empty_response):
-    monkeypatch.setattr(config, "N8N_BASE_URL", "http://n8n.example.com")
-    monkeypatch.setattr(config, "N8N_API_KEY", "key")
-    assert asyncio.run(n8n.get_recent_executions()) == []
-
-
 def test_npm_survives_empty_body(monkeypatch, empty_response):
     # NPM authenticates first (POST), then calls two GETs — the empty body
     # hits on the very first (the auth) call.
@@ -74,17 +68,3 @@ def test_cloudflare_survives_empty_body(monkeypatch, empty_response):
     monkeypatch.setattr(config, "CLOUDFLARE_ACCOUNT_ID", "account")
     monkeypatch.setattr(config, "CLOUDFLARE_TUNNEL_ID", "tunnel")
     assert asyncio.run(cloudflare.get_tunnel_status()) == {}
-
-
-def test_proxmox_status_survives_empty_body(monkeypatch, empty_response):
-    monkeypatch.setattr(config, "PROXMOX_BASE_URL", "https://pve.example.com:8006")
-    monkeypatch.setattr(config, "PROXMOX_TOKEN_ID", "user@pam!token")
-    monkeypatch.setattr(config, "PROXMOX_TOKEN_SECRET", "secret")
-    assert asyncio.run(proxmox.get_status()) == {"nodes": [], "guests": []}
-
-
-def test_proxmox_telemetry_survives_empty_body(monkeypatch, empty_response):
-    monkeypatch.setattr(config, "PROXMOX_BASE_URL", "https://pve.example.com:8006")
-    monkeypatch.setattr(config, "PROXMOX_TOKEN_ID", "user@pam!token")
-    monkeypatch.setattr(config, "PROXMOX_TOKEN_SECRET", "secret")
-    assert asyncio.run(proxmox.get_telemetry()) == {}

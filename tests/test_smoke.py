@@ -27,14 +27,10 @@ def test_healthz():
     "path",
     [
         "/",
-        "/partials/n8n-executions",
         "/estado",
         "/api/apps",
-        "/partials/system-telemetry",
         "/partials/network-security",
-        "/partials/infrastructure",
         "/partials/weather",
-        "/partials/power",
     ],
 )
 def test_route_ok_with_no_integrations_configured(path):

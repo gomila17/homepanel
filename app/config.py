@@ -25,14 +25,6 @@ def _env_json_list(name: str) -> list[dict]:
     return data if isinstance(data, list) else []
 
 
-N8N_BASE_URL = _env("N8N_BASE_URL")
-N8N_API_KEY = _env("N8N_API_KEY")
-
-PROXMOX_BASE_URL = _env("PROXMOX_BASE_URL")
-PROXMOX_TOKEN_ID = _env("PROXMOX_TOKEN_ID")
-PROXMOX_TOKEN_SECRET = _env("PROXMOX_TOKEN_SECRET")
-PROXMOX_VERIFY_SSL = _env_bool("PROXMOX_VERIFY_SSL", True)
-
 ADGUARD_BASE_URL = _env("ADGUARD_BASE_URL")
 ADGUARD_USERNAME = _env("ADGUARD_USERNAME")
 ADGUARD_PASSWORD = _env("ADGUARD_PASSWORD")
@@ -55,13 +47,10 @@ def _env_float(name: str) -> float | None:
         return None
 
 
-SHELLY_BASE_URL = _env("SHELLY_BASE_URL")
-SHELLY_PASSWORD = _env("SHELLY_PASSWORD")
-SHELLY_DB_PATH = _env("SHELLY_DB_PATH", "data/shelly.db")
 ELECTRICITY_EUR_PER_KWH = _env_float("ELECTRICITY_EUR_PER_KWH")
 TIMEZONE = _env("TIMEZONE", "Europe/Madrid")
 
-# Pulse's read-only API. Without both, the status screen keeps its old panels.
+# Pulse's read-only API. Without both, the status screen only shows the network panel.
 PULSE_BASE_URL = _env("PULSE_BASE_URL")
 PULSE_TOKEN_FILE = _env("PULSE_TOKEN_FILE", "/etc/homepanel/pulse.token")
 PULSE_DEVICE_ID = _env("PULSE_DEVICE_ID")

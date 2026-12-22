@@ -192,7 +192,7 @@ def test_pages(status):
     assert "homelab" in client.get("/estado").text.lower()
 
 
-def test_without_token_the_old_panels_stay(monkeypatch):
+def test_without_token_only_the_network_panel_stays(monkeypatch):
     monkeypatch.setattr(config, "PULSE_TOKEN_FILE", "/nonexistent")
     html = client.get("/estado").text
-    assert "SYSTEM TELEMETRY" in html and "ATENCI" not in html
+    assert "Pulse sin configurar" in html and "network-security" in html and "ATENCI" not in html

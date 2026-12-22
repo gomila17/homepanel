@@ -4,9 +4,7 @@ Dashboard propio para el homelab, pensado para sustituir a [Homepage](https://gi
 
 ## Por qué
 
-Homepage cubre bien la mayoría de apps del homelab, pero no puede:
-- Cruzar datos entre apps (p. ej. una línea de tiempo única con caídas de Uptime Kuma + fallos de ejecución de n8n + eventos de Proxmox).
-- Integrar con n8n, que no soporta.
+Homepage cubre bien los enlaces, pero no dice de un vistazo cómo está el homelab. homepanel junta las apps propias con un estado real: qué responde, cómo van las máquinas, cuánto consumen y qué incidencias hay.
 
 ## Stack
 
@@ -15,20 +13,17 @@ Homepage cubre bien la mayoría de apps del homelab, pero no puede:
 
 Elegido para minimizar dependencias y footprint, manteniendo el código legible.
 
-## Integraciones (por prioridad)
+## De dónde salen los datos
 
-1. **n8n** — workflows, ejecuciones, éxitos/fallos
-2. **Proxmox** — CPU/RAM/VMs/LXC
-3. **Uptime Kuma** — baja prioridad, solo si aporta al cruzar datos
-4. **NPM / AdGuard / Cloudflare Tunnel** — paridad con Homepage
-5. **Consumo eléctrico (Shelly Gen2+)** — potencia y kWh del enchufe de los servidores; como el enchufe no guarda histórico, la app lo lee cada minuto y lo guarda en `data/shelly.db`
-
-Fuera de alcance: Vaultwarden más allá de un simple healthcheck (el cifrado E2E hace inviable extraer datos reales).
+- **[Pulse](DEPLOYMENT.md#conectar-pulse)** (API de solo lectura): hosts Proxmox y sus máquinas, consumo eléctrico e incidencias de Uptime Kuma. homepanel no consulta Proxmox ni el enchufe.
+- **Propio**: si cada app responde, para que se sepa aunque Pulse esté caído.
+- **Cloudflare, Nginx Proxy Manager y AdGuard**: túnel, certificados y DNS.
+- **OpenWeather**: el tiempo de la cabecera.
 
 ## Pantallas
 
 - **Inicio** (`/`): buscador, enlaces externos y las apps propias, cada una con un punto que dice si responde.
-- **Estado** (`/estado`): con Pulse configurado, lo que va mal, los dos hosts Proxmox y sus máquinas, consumo, incidencias, red y n8n. Sin Pulse, los paneles de Proxmox, red, infraestructura, consumo y n8n.
+- **Estado** (`/estado`): lo que va mal, los dos hosts Proxmox y sus máquinas, consumo, incidencias y red. Sin Pulse configurado, solo la red.
 
 Pulse se configura con `PULSE_BASE_URL` y un token de solo lectura ([DEPLOYMENT.md](DEPLOYMENT.md#conectar-pulse)).
 

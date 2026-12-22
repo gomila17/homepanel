@@ -306,10 +306,6 @@ a:hover {
   margin-top: 12px;
 }
 
-.console-grid-top {
-  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
-}
-
 .console-grid-single {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -319,14 +315,6 @@ a:hover {
   flex-direction: column;
   border: 1px solid var(--border);
   background: linear-gradient(180deg, var(--panel-grad-1), var(--panel-grad-2));
-}
-
-.console-grid-top .panel {
-  height: var(--panel-h-top);
-}
-
-.console-short {
-  height: var(--panel-h-short);
 }
 
 .panel-header {
@@ -349,10 +337,6 @@ a:hover {
   font-size: 9px;
   letter-spacing: 0.18em;
   color: var(--text-muted);
-}
-
-.panel-header.divider-top {
-  border-top: 1px solid var(--border);
 }
 
 /* refresh target and scroll container in one, so the 30s refresh keeps the scroll position */
@@ -434,11 +418,6 @@ a:hover {
   border-bottom: 1px solid var(--border-soft);
 }
 
-.stat-grid.bottom {
-  border-bottom: none;
-  border-top: 1px solid var(--border-soft);
-}
-
 .stat-tile {
   padding: 14px;
   border-right: 1px solid var(--border-soft);
@@ -472,13 +451,6 @@ a:hover {
 .stat-unit-small {
   font-size: 10px;
   color: var(--text-muted);
-}
-
-.stat-mid {
-  font-size: 14px;
-  color: var(--text-value);
-  margin-top: 3px;
-  font-variant-numeric: tabular-nums;
 }
 
 .meter {
@@ -515,16 +487,6 @@ a:hover {
   margin-top: 8px;
 }
 
-.chart-axis {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  font-size: 9px;
-  color: var(--text-dim);
-  height: 118px;
-  text-align: right;
-}
-
 .chart-plot {
   flex: 1;
   position: relative;
@@ -545,38 +507,11 @@ a:hover {
   height: 100%;
 }
 
-.chart-area {
-  fill: rgba(255, 255, 255, .06);
-}
-
 .chart-line-cpu {
   fill: none;
   stroke: var(--accent);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
-}
-
-.chart-line-mem {
-  fill: none;
-  stroke: var(--text-dim);
-  stroke-width: 1;
-  stroke-dasharray: 3 3;
-  vector-effect: non-scaling-stroke;
-}
-
-.chart-xaxis {
-  display: flex;
-  justify-content: space-between;
-  font-size: 9px;
-  color: var(--text-dim);
-  margin-top: 5px;
-  padding-left: 34px;
-}
-
-/* Power consumption */
-
-.stat-grid.power-stats {
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
 }
 
 .power-sub {
@@ -585,25 +520,6 @@ a:hover {
   color: var(--text-muted);
   margin-top: 6px;
   min-height: 12px;
-}
-
-.power-charts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
-}
-
-.chart-hover {
-  position: absolute;
-  inset: 0;
-  display: flex;
-}
-
-.chart-hover span {
-  flex: 1;
-}
-
-.chart-hover span:hover {
-  background: rgba(255, 255, 255, .08);
 }
 
 .power-days {
@@ -691,171 +607,6 @@ a:hover {
   font-size: 9px;
   color: var(--text-dim);
   margin-top: 5px;
-}
-
-/* Infrastructure / node status */
-
-.infra-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--border-soft);
-  color: var(--text-secondary);
-}
-
-.infra-row:hover {
-  background: var(--hover-bg);
-}
-
-.infra-row-main {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  min-width: 0;
-}
-
-.infra-row-text {
-  min-width: 0;
-}
-
-.dot-lead {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  flex: none;
-  margin-top: 4px;
-  background: var(--text-dim);
-}
-
-.dot-lead.ok {
-  background: var(--ok);
-}
-
-.dot-lead.error {
-  background: var(--error);
-}
-
-.dot-lead.warn {
-  background: var(--warn);
-}
-
-.infra-name {
-  display: block;
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  color: var(--text-secondary);
-}
-
-.infra-meta {
-  display: block;
-  font-size: 9px;
-  color: var(--text-muted);
-  letter-spacing: 0.14em;
-  margin-top: 3px;
-  font-variant-numeric: tabular-nums;
-}
-
-.infra-state {
-  font-size: 9px;
-  letter-spacing: 0.14em;
-  flex: none;
-  white-space: nowrap;
-}
-
-.infra-state.ok {
-  color: var(--ok);
-}
-
-.infra-state.error {
-  color: var(--error);
-}
-
-.infra-state.dim {
-  color: var(--text-dim);
-}
-
-.node-row {
-  display: grid;
-  grid-template-columns: 60px 1fr auto;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  border-bottom: 1px solid var(--border-soft);
-}
-
-.node-id {
-  font-size: 10px;
-  color: var(--text-muted);
-}
-
-.node-name {
-  font-size: 11px;
-  color: var(--text-secondary);
-  letter-spacing: 0.08em;
-}
-
-.node-meta {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  justify-content: flex-end;
-}
-
-.node-mem {
-  font-size: 9px;
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-/* N8N workflow executions */
-
-.table-header {
-  display: grid;
-  grid-template-columns: 1fr 72px 60px 56px;
-  gap: 8px;
-  padding: 7px 14px;
-  font-size: 9px;
-  letter-spacing: 0.18em;
-  color: var(--text-dim);
-  border-bottom: 1px solid var(--border-soft);
-}
-
-.table-header span:last-child {
-  text-align: right;
-}
-
-.exec-row {
-  display: grid;
-  grid-template-columns: 1fr 72px 60px 56px;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 14px;
-  border-bottom: 1px solid var(--border-soft);
-}
-
-.exec-row:last-child {
-  border-bottom: none;
-}
-
-.exec-name {
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  color: var(--text-secondary);
-}
-
-.exec-when {
-  font-size: 10px;
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.exec-dur {
-  font-size: 11px;
-  color: var(--accent);
-  text-align: right;
-  font-variant-numeric: tabular-nums;
 }
 
 /* Start page: external links and own apps */
