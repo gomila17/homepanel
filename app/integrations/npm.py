@@ -61,9 +61,14 @@ def _summarize(hosts: list[dict], certs: list[dict]) -> dict:
         if not expires_on:
             continue
         try:
-            expiries.append(datetime.fromisoformat(expires_on.replace("Z", "+00:00")))
-        except ValueError:
+            expiry = datetime.fromisoformat(expires_on.replace("Z", "+00:00"))
+        except (ValueError, AttributeError):
             continue
+        # NPM returns dates without a time zone ("2027-01-29 10:00:00"); they
+        # are UTC, and comparing them with an aware "now" raised a TypeError.
+        if expiry.tzinfo is None:
+            expiry = expiry.replace(tzinfo=timezone.utc)
+        expiries.append(expiry)
 
     next_expiry_days = max((min(expiries) - now).days, 0) if expiries else None
 

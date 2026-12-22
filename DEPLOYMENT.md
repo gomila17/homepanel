@@ -1,13 +1,15 @@
 # Despliegue
 
 homepanel corre en una **LXC dedicada en Proxmox**, no como stack de Portainer en
-`docker-host`. Es deliberado: este dashboard agrega datos de n8n, Proxmox, Vikunja
+`docker-host`. Es deliberado: este dashboard agrega datos de n8n, Proxmox
 y demás, así que si viviera en `docker-host` se caería junto con Docker — justo
 cuando más falta haría. Ver [decisión completa](README.md#despliegue).
 
 Actualización automática: un timer de systemd en la propia LXC hace `git fetch`
 cada 5 minutos y, si `main` avanzó, hace `pull` + reinstala dependencias +
-reinicia el servicio. No requiere abrir ningún puerto de entrada ni mantener un
+reinicia el servicio. Si tras reiniciar `/healthz` no responde en 30 s, vuelve
+al commit anterior y no reintenta ese commit (queda apuntado en
+`.git/homepanel-bad-commit`; bórralo para forzar otro intento). No requiere abrir ningún puerto de entrada ni mantener un
 runner: la LXC solo hace peticiones salientes a GitHub.
 
 ## 1. Crear la LXC en Proxmox
@@ -43,6 +45,10 @@ nano .env   # rellenar con las credenciales reales (nunca se commitean)
 chown homepanel:homepanel .env
 chmod 600 .env
 ```
+
+Opcional: los enlaces de la pantalla de inicio en `/etc/homepanel/apps.json`
+y `externos.json` (formato en el [README](README.md#enlaces)), legibles por el
+usuario `homepanel`. Sin ellos se usan las listas del `.env`.
 
 ## 4. Instalar los servicios de systemd
 

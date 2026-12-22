@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>homepanel · bocetos del rediseño</title>
+<style>
+:root{
+  --bg:#0a0a0c;--p1:#0f0f11;--p2:#0b0b0d;--border:#26282c;--soft:#18191b;--hover:#131315;
+  --t1:#eceef0;--t2:#cfd1d4;--t3:#b7b9bd;--muted:#80838a;--dim:#62656c;--accent:#9a9ea5;--accent2:#b7bac0;
+  --ok:#46d08b;--warn:#e6a93a;--error:#e0503c;
+  --mono:'IBM Plex Mono',ui-monospace,'Cascadia Mono',Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#050506;color:var(--t3);font:13px var(--mono)}
+/* ---- mando de los bocetos (no forma parte de la app) ---- */
+.ctl{position:sticky;top:0;z-index:30;display:flex;flex-wrap:wrap;gap:8px 18px;padding:10px 16px;background:#17181c;border-bottom:1px solid #3a3d44;align-items:center}
+.ctl b{color:var(--warn);letter-spacing:.14em;font-size:11px}
+.ctl span{display:flex;gap:2px;align-items:center}
+.ctl small{color:var(--muted);margin-right:6px;font-size:10px;letter-spacing:.14em}
+.ctl button{font:11px var(--mono);background:transparent;color:var(--t3);border:1px solid var(--border);padding:5px 10px;cursor:pointer}
+.ctl button[aria-pressed=true]{background:var(--t2);color:#000;border-color:var(--t2)}
+.note{padding:6px 16px;color:var(--muted);font-size:11px}
+/* ---- marco: la app responde al ancho del marco, no al de la ventana ---- */
+.frame{container-type:inline-size;margin:8px auto 40px;max-width:1440px;border:1px dashed #3a3d44}
+.frame.mobile{max-width:392px}
+.app{padding:16px;background:var(--bg) linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/44px 44px;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px)}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:1px solid var(--t1);outline-offset:-2px}
+.box{border:1px solid var(--border);background:linear-gradient(180deg,var(--p1),var(--p2))}
+.lab{font-size:10px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase}
+.head{display:flex;flex-wrap:wrap;align-items:stretch;margin-bottom:10px}
+.head>div{padding:9px 16px;border-right:1px solid var(--border);display:flex;flex-direction:column;justify-content:center}
+.brand{flex:1;min-width:260px}
+.brand strong{font-size:15px;letter-spacing:.14em;color:var(--t1);font-weight:600}
+.brand i{color:var(--dim);font-style:normal}
+.nav{flex-direction:row!important;gap:4px;align-items:center}
+.nav button{font:11px var(--mono);letter-spacing:.18em;background:none;border:1px solid transparent;color:var(--muted);padding:8px 10px;cursor:pointer}
+.nav button.on{border-color:var(--border);color:var(--t1)}
+.badge{display:flex;align-items:center;gap:8px;border:1px solid;padding:5px 12px;font-weight:600;letter-spacing:.18em}
+.badge:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.error{color:var(--error)}.dim{color:var(--muted)}
+.clock{text-align:right}.clock b{font-size:19px;color:var(--t1);font-weight:400}
+.head>div:last-child{border-right:0;text-align:right}
+.banner{padding:9px 14px;margin-bottom:10px;border:1px solid rgba(230,169,58,.4);background:rgba(230,169,58,.07);color:var(--warn);font-size:11px}
+.search{display:flex;align-items:center;gap:14px;padding:0 14px;margin-bottom:10px}
+.search input{flex:1;min-width:0;background:none;border:0;color:var(--t1);font:13px var(--mono);padding:13px 0;outline:0}
+.search .hint{font-size:10px;letter-spacing:.14em;color:var(--muted);white-space:nowrap}
+.ext{display:flex;margin-bottom:10px;overflow-x:auto;scrollbar-width:none}
+.ext a{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 12px;border-right:1px solid var(--soft);color:var(--t2);font-size:11px;letter-spacing:.08em}
+.ext a:hover,.ext a.sel{background:var(--hover);color:var(--t1)}
+.ext i{font-style:normal;width:20px;height:20px;border:1px solid var(--border);display:grid;place-items:center;font-size:10px;color:var(--accent2)}
+.group{margin-bottom:10px}
+.ph{display:flex;justify-content:space-between;gap:12px;padding:8px 14px;border-bottom:1px solid var(--border)}
+.ph .lab{color:var(--accent2);letter-spacing:.26em}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1px;overflow:hidden}
+.tile{position:relative;background:var(--p1);border-left:2px solid transparent;box-shadow:0 0 0 1px var(--soft);min-height:78px}
+.tile:hover,.tile.sel{background:var(--hover);border-left-color:var(--t2)}
+.tile.down{border-left-color:var(--error)}
+.tile>a.main{display:block;padding:13px 14px;min-height:78px}
+.tile .n{display:block;font-size:14px;letter-spacing:.1em;color:var(--t1);text-transform:uppercase;padding-right:14px}
+.tile .d{display:block;margin-top:6px;font-size:10px;letter-spacing:.1em;color:var(--muted);padding-right:34px}
+.tile .dot{position:absolute;top:18px;right:13px;width:7px;height:7px;border-radius:50%;background:var(--ok);pointer-events:none}
+.tile.down .dot{background:var(--error)}
+.tile.down .d{color:var(--error)}
+.tile .alt{position:absolute;right:6px;bottom:6px;border:1px solid var(--border);font-size:9px;color:var(--muted);padding:5px 7px}
+.tile .alt:hover{color:var(--t1);border-color:var(--accent)}
+.strip{display:grid;grid-template-columns:repeat(3,1fr)}
+.strip button{font:inherit;text-align:left;background:none;border:0;border-right:1px solid var(--soft);color:var(--t2);padding:12px 14px;cursor:pointer}
+.strip button:hover{background:var(--hover)}
+.strip .v{display:block;margin-top:5px;font-size:13px}
+.split{display:block}
+.split.b{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:10px;align-items:start}
+.split.b .strip{grid-template-columns:1fr}
+.split.b .strip button{border-right:0;border-bottom:1px solid var(--soft)}
+.side .box{margin-bottom:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--soft);color:var(--t2);font-size:12px}
+.row:last-child{border-bottom:0}
+.row small{display:block;color:var(--muted);font-size:10px;margin-top:3px;letter-spacing:.08em}
+.row .r{white-space:nowrap;font-size:11px;text-align:right}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px;align-items:start}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--soft)}
+.stats>div{padding:12px 14px;border-right:1px solid var(--soft)}
+.big{font-size:27px;color:var(--t1);margin-top:4px}
+.big em{font-style:normal;font-size:12px;color:var(--muted)}
+.meter{height:3px;background:var(--soft);margin-top:8px}.meter i{display:block;height:3px;background:var(--accent)}
+.meter i.w{background:var(--warn)}
+.bars{display:flex;align-items:flex-end;gap:2px;height:70px;padding:12px 14px 0}
+.bars i{flex:1;background:var(--dim)}
+.cap{display:flex;justify-content:space-between;padding:5px 14px 10px;font-size:9px;color:var(--dim)}
+.old{opacity:.5}
+.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:9px;letter-spacing:.2em;color:var(--dim);padding-top:4px}
+@container (max-width:900px){
+  .split.b{display:block}
+  .cols{grid-template-columns:1fr}
+}
+@container (max-width:600px){
+  .app{padding:8px}
+  .head>div{padding:8px 10px}
+  .brand{flex-basis:100%;border-right:0!important;border-bottom:1px solid var(--border)}
+  .brand .lab,.head>.wx,.clock .lab{display:none}
+  .nav{flex:1}
+  .search .lab,.search .hint{display:none}
+  .ext a{flex:0 0 auto}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tile .n{font-size:12px}
+  .strip{grid-template-columns:1fr}
+  .strip button{border-right:0;border-bottom:1px solid var(--soft)}
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .stats>div{padding:10px 8px}
+  .big{font-size:21px}
+  .tile .alt{right:0;bottom:0;width:44px;height:44px;display:grid;place-items:center}
+  .tile .d{padding-right:36px}
+  .nav button{min-height:44px}
+}
+</style>
+</head>
+<body>
+
+<div class="ctl">
+  <b>BOCETOS · DATOS INVENTADOS</b>
+  <span><small>PANTALLA</small><button data-k="view" data-v="home">Inicio</button><button data-k="view" data-v="status">Estado</button></span>
+  <span><small>VARIANTE</small><button data-k="variant" data-v="a">A (recomendada)</button><button data-k="variant" data-v="b">B</button></span>
+  <span><small>ANCHO</small><button data-k="size" data-v="desktop">Escritorio</button><button data-k="size" data-v="mobile">Móvil</button></span>
+  <span><small>SITUACIÓN</small><button data-k="mode" data-v="ok">Todo bien</button><button data-k="mode" data-v="problem">Una app caída</button><button data-k="mode" data-v="nopulse">Sin Pulse</button></span>
+</div>
+<div class="note">Solo tema oscuro, como la app actual. Prueba el buscador: escribe, muévete con las flechas, Intro (Mayús+Intro = IP). Los enlaces no navegan en el boceto.</div>
+
+<div class="frame" id="frame"><div class="app" id="app"></div></div>
+
+<script>
+// [nombre, descripción, tiene botón IP]
+const GROUPS = [
+  ["Diario", [["Logbook","tareas y agenda",1],["Hermes","agente",1],["Vaultwarden","contraseñas",0],["Finanzas","Wealthfolio",1],["TV","Dispatcharr",1],["openGym","entrenos",1],["n8n","automatizaciones",0]]],
+  ["Homelab", [["Pulse","métricas e incidencias",1],["Uptime Kuma","monitores",0],["Portainer","contenedores",1],["Proxy Manager","dominios y TLS",0],["AdGuard","DNS",0],["Proxmox homelab","host principal",0],["Proxmox minipc","host de Hermes",0]]],
+  ["Red y web", [["Router","Vodafone",0],["Punto de acceso","Wi-Fi",0],["Web CV","gomila.dev",1]]],
+];
+const EXT = [["GitHub","Gh"],["Gmail","M"],["Drive","Dr"],["Claude","C"],["ChatGPT","Gp"],["Cloudflare","Cf"],["Tailscale","Ts"],["Discord","Di"],["Telegram","Tg"],["LinkedIn","in"]];
+const S = {view:"home", variant:"a", size:"desktop", mode:"ok", q:"", sel:0};
+const $ = id => document.getElementById(id);
+const bars = seed => Array.from({length:30},(_,i)=>`<i style="height:${55+((i*seed)%37)}%"></i>`).join("");
+
+function matches(){
+  const q = S.q.trim().toLowerCase();
+  if(!q) return [];
+  const all = GROUPS.flatMap(([g,l]) => l.map(([n,d,ip]) => ({n, hay:(n+" "+d+" "+g).toLowerCase(), ip})))
+    .concat(EXT.map(([n]) => ({n, hay:n.toLowerCase(), ip:0})));
+  if("estado".startsWith(q)) all.push({n:"Estado", hay:"estado", ip:0});
+  return all.filter(x=>x.hay.includes(q)).sort((a,b)=>b.n.toLowerCase().startsWith(q)-a.n.toLowerCase().startsWith(q));
+}
+const downApp = n => S.mode==="problem" && n==="Finanzas";
+
+function header(){
+  const badge = S.mode==="ok" ? ["ok","NOMINAL"] : S.mode==="problem" ? ["error","PROBLEMA"] : ["dim","SIN DATOS"];
+  return `<header class="box head">
+    <div class="brand"><strong>HOMELAB <i>//</i> OPERATIONS CONSOLE</strong><span class="lab">private infrastructure</span></div>
+    <div><span class="badge ${badge[0]}">${badge[1]}</span></div>
+    <div class="nav"><button data-k="view" data-v="home" class="${S.view==="home"?"on":""}">INICIO</button><button data-k="view" data-v="status" class="${S.view==="status"?"on":""}">ESTADO</button></div>
+    <div class="clock"><span class="lab">MAR 22 DIC</span><b>09:41</b></div>
+    <div class="wx"><span class="lab">Ciudad</span>14°C · nubes</div>
+  </header>`;
+}
+
+function apps(){
+  const m = matches(), names = m.map(x=>x.n), sel = m[S.sel]?.n;
+  return GROUPS.map(([g,list]) => {
+    const shown = S.q.trim() ? list.filter(a=>names.includes(a[0])) : list;
+    if(!shown.length) return "";
+    return `<section class="box group"><div class="ph"><span class="lab">${g}</span></div><div class="tiles">${shown.map(([n,d,ip]) =>
+      `<div class="tile ${downApp(n)?"down":""} ${sel===n?"sel":""}"><a class="main" href="#"><span class="n">${n}</span><span class="d">${downApp(n)?"sin respuesta":d}</span></a><span class="dot" title="${downApp(n)?"sin respuesta":"responde"}"></span>${ip?'<a class="alt" href="#" title="Abrir por IP">IP</a>':""}</div>`).join("")}</div></section>`;
+  }).join("");
+}
+
+function strip(){
+  const p = S.mode==="problem", off = S.mode==="nopulse";
+  const item = (l,v,c="") => `<button data-k="view" data-v="status"><span class="lab">${l}</span><span class="v ${c}">${v}</span></button>`;
+  return `<section class="box strip">
+    ${off ? item("Máquinas","Pulse no disponible · dato de las 09:12","dim") : item("Máquinas","2 hosts · 11 guests en marcha")}
+    ${off ? item("Incidencias","sin datos","dim") : p ? item("Incidencias","1 abierta · Finanzas, desde 09:28","error") : item("Incidencias","ninguna abierta","ok")}
+    ${off ? item("Consumo","— W · último hace 29 min","dim") : item("Consumo","58 W ahora · 0,71 kWh hoy")}
+  </section>`;
+}
+
+function status(){
+  const p = S.mode==="problem", off = S.mode==="nopulse", old = off ? "old" : "";
+  const row = (a,sub,r,c="") => `<div class="row"><div>${a}<small>${sub}</small></div><div class="r ${c}">${r}</div></div>`;
+  const sec = (t,origin,body) => `<section class="box"><div class="ph"><span class="lab">${t}</span><span class="lab">${origin} ↗</span></div>${body}</section>`;
+  const host = (n,c,r,d,guests) => sec(n, "Proxmox",
+    `<div class="stats ${old}">${[["CPU",c],["RAM",r],["Disco",d]].map(([l,v])=>`<div><span class="lab">${l}</span><div class="big ${v>80?"warn":""}">${off?"—":v}<em>%</em></div><div class="meter"><i class="${v>80?"w":""}" style="width:${off?0:v}%"></i></div></div>`).join("")}</div><div class="${old}">${guests.map(([g,k,m])=>row(g,k,off?"último 09:12":`RAM ${m} % · <span class="ok">en marcha</span>`,off?"dim":"")).join("")}</div>`);
+  const attention = off ? row("Pulse no responde","máquinas, consumo e incidencias muestran lo último recibido (09:12)","reintenta cada 60 s","warn")
+    : p ? row("Finanzas sin respuesta","abierta desde las 09:28 · vista por Kuma","INCIDENCIA","error") + row("Disco de homelab al 86 %","supera el 85 %","ATENCIÓN","warn")
+    : row("Nada que mirar","sin incidencias abiertas ni avisos","09:41","ok");
+  return `<section class="box group"><div class="ph"><span class="lab">Atención</span></div>${attention}</section>
+  <div class="cols">
+    ${host("homelab",14,62,p?86:71,[["docker-host","VM 100",71],["cloudflared","LXC 101",22],["adguard","LXC 102",34],["homepanel","LXC 103",28],["tailscale · web-cv","LXC 104–105",19]])}
+    ${host("minipc",6,48,31,[["hermes","VM 100",61]])}
+  </div>
+  <div class="cols">
+    ${sec("Consumo","Pulse", `<div class="stats ${old}">${[["Ahora",off?"—":"58","W"],["Hoy","0,71","kWh"],["Este mes","28,4","kWh"]].map(([l,v,u])=>`<div><span class="lab">${l}</span><div class="big">${v}<em> ${u}</em></div></div>`).join("")}</div><div class="bars ${old}">${bars(11)}</div><div class="cap"><span>-30 DÍAS</span><span>HOY</span></div>`)}
+    ${sec("Incidencias recientes","Kuma", `<div class="${old}">${(p?[["Finanzas","hoy 09:28 · abierta","abierta","error"]]:[]).concat([["n8n","20 dic 03:31 · 4 min","recuperada","ok"],["AdGuard","18 dic 04:12 · 2 min","recuperada","ok"],["Portainer","15 dic 22:40 · 1 min","recuperada","ok"]]).map(a=>row(...a)).join("")}</div>`)}
+  </div>
+  <div class="cols">
+    ${sec("Red","Cloudflare", row("Túnel de Cloudflare","4 conexiones · 7 rutas",'<span class="ok">sano</span>') + row("Certificado *.gomila.dev","Nginx Proxy Manager","caduca en 38 días") + row("AdGuard","18.234 consultas · 12,7 % bloqueadas",'<span class="ok">activo</span>'))}
+    ${sec("Copias y procesos","Pulse", row("Todavía sin fuente en Pulse","este bloque no se dibuja hasta que la haya","fase posterior","dim"))}
+  </div>`;
+}
+
+function render(){
+  const home = S.view==="home";
+  const banner = S.mode==="nopulse" && home ? `<div class="banner">Pulse no responde. Los enlaces funcionan igual; el estado es el de las 09:12.</div>` : "";
+  const m = matches();
+  const hint = !S.q.trim() ? "/ PARA BUSCAR" : m[S.sel] ? "INTRO → "+m[S.sel].n.toUpperCase() : "INTRO → BUSCAR EN GOOGLE";
+  const ext = `<nav class="box ext" aria-label="Enlaces externos">${EXT.map(([n,i])=>`<a href="#" class="${m[S.sel]?.n===n?"sel":""}"><i>${i}</i>${n}</a>`).join("")}</nav>`;
+  let body;
+  if(!home) body = status();
+  else {
+    const search = `<div class="box search"><span class="lab">search //</span><input id="q" autocomplete="off" placeholder="App, enlace o búsqueda" value="${S.q.replace(/"/g,"&quot;")}"><span class="hint">${hint}</span></div>`;
+    body = banner + search + ext + (S.variant==="a"
+      ? `<div class="split">${apps()}${strip()}</div>`
+      : `<div class="split b"><div>${apps()}</div><aside class="side">${strip()}</aside></div>`);
+  }
+  $("app").innerHTML = header() + body + `<footer class="foot"><span>HOMEPANEL · LOCAL · apps.json del 22/12</span><span>BOCETO</span></footer>`;
+  $("frame").className = "frame" + (S.size==="mobile" ? " mobile" : "");
+  document.querySelectorAll(".ctl button").forEach(b => b.setAttribute("aria-pressed", S[b.dataset.k]===b.dataset.v));
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button[data-k]");
+  if(b){ S[b.dataset.k] = b.dataset.v; render(); return; }
+  if(e.target.closest("a")) e.preventDefault();
+});
+document.addEventListener("input", e => {
+  if(e.target.id!=="q") return;
+  S.q = e.target.value; S.sel = 0; render(); $("q").focus(); $("q").setSelectionRange(S.q.length,S.q.length);
+});
+document.addEventListener("keydown", e => {
+  const q = $("q"); if(!q) return;
+  if(e.key==="/" && document.activeElement!==q){ e.preventDefault(); q.focus(); return; }
+  if(document.activeElement!==q) return;
+  const n = matches().length;
+  if(e.key==="Escape"){ S.q=""; S.sel=0; }
+  else if(n && (e.key==="ArrowDown"||e.key==="ArrowRight")) S.sel=(S.sel+1)%n;
+  else if(n && (e.key==="ArrowUp"||e.key==="ArrowLeft")) S.sel=(S.sel+n-1)%n;
+  else if(e.key==="Enter" && matches()[S.sel]?.n==="Estado"){ S.q=""; S.view="status"; }
+  else return;
+  e.preventDefault(); render(); $("q")?.focus();
+});
+render();
+</script>
+</body>
+</html>

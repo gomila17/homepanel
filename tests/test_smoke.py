@@ -28,9 +28,8 @@ def test_healthz():
     [
         "/",
         "/partials/n8n-executions",
-        "/partials/vikunja",
-        "/partials/applications",
-        "/partials/lan-apps",
+        "/estado",
+        "/api/apps",
         "/partials/system-telemetry",
         "/partials/network-security",
         "/partials/infrastructure",

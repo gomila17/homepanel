@@ -1,70 +1,68 @@
 import asyncio
 from contextlib import asynccontextmanager, suppress
-from urllib.parse import urlparse
-
 from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from app import __version__, config
-from app.integrations import adguard, apps, cloudflare, n8n, npm, proxmox, shelly, vikunja, weather
+from app import __version__, config, links
+from app.integrations import adguard, apps, cloudflare, n8n, npm, proxmox, shelly, weather
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    sampler = asyncio.create_task(shelly.sample_forever()) if shelly._configured() else None
+    tasks = [asyncio.create_task(apps.probe_forever())]
+    if shelly._configured():
+        tasks.append(asyncio.create_task(shelly.sample_forever()))
     yield
-    if sampler:
-        sampler.cancel()
+    for task in tasks:
+        task.cancel()
         with suppress(asyncio.CancelledError):
-            await sampler
+            await task
 
 
 app = FastAPI(title="homepanel", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 templates = Jinja2Templates(directory="app/templates")
 
-INTEGRATIONS_CONFIGURED = [
-    bool(config.N8N_BASE_URL and config.N8N_API_KEY),
-    proxmox._configured(),
-    vikunja._configured(),
-    adguard._configured(),
-    cloudflare._configured(),
-    npm._configured(),
-    apps._configured(),
-    shelly._configured(),
-]
-
-
 @app.get("/healthz")
 async def healthz():
     return {"status": "ok", "version": __version__}
 
 
-def _external_link(link: dict) -> dict:
-    return {
-        "name": link.get("name", ""),
-        "url": link.get("url", "#"),
-        "domain": urlparse(link.get("url", "")).netloc,
-    }
+def _page(request: Request, template: str, **context):
+    catalog = links.load()
+    states = apps.states(catalog["apps"])
+    return templates.TemplateResponse(
+        request,
+        template,
+        {
+            "catalog": catalog,
+            "states": states,
+            "badge": apps.summary(states),
+            "location_label": weather.location_label(),
+            "app_version": __version__,
+            **context,
+        },
+    )
 
 
 @app.get("/")
 async def index(request: Request):
-    external_links = [_external_link(link) for link in config.EXTERNAL_LINKS]
-    return templates.TemplateResponse(
-        request,
-        "index.html",
-        {
-            "node_name": "HOMELAB-01",
-            "services_configured": sum(INTEGRATIONS_CONFIGURED),
-            "services_total": len(INTEGRATIONS_CONFIGURED),
-            "location_label": weather.location_label(),
-            "app_version": __version__,
-            "launcher_apps": [{"name": a["name"], "url": a["url"]} for a in config.APPS]
-            + [{"name": link["name"], "url": link["url"]} for link in external_links],
-            "external_links": external_links,
-        },
-    )
+    return _page(request, "index.html", page="home")
+
+
+@app.get("/estado")
+async def status_page(request: Request):
+    return _page(request, "estado.html", page="status")
+
+
+@app.get("/api/apps")
+async def app_states():
+    catalog = links.load()
+    states = apps.states(catalog["apps"])
+    return {
+        "apps": [{"url": app["url"], "state": state} for app, state in zip(catalog["apps"], states)],
+        "badge": apps.summary(states),
+    }
 
 
 @app.get("/partials/n8n-executions")
@@ -72,32 +70,6 @@ async def n8n_executions(request: Request):
     executions = await n8n.get_recent_executions()
     return templates.TemplateResponse(
         request, "partials/n8n_executions.html", {"executions": executions}
-    )
-
-
-@app.get("/partials/vikunja")
-async def vikunja_tasks(request: Request):
-    tasks = await vikunja.get_open_tasks()
-    return templates.TemplateResponse(request, "partials/vikunja_tasks.html", {"tasks": tasks})
-
-
-@app.get("/partials/applications")
-async def applications(request: Request):
-    app_list = await apps.get_apps()
-    return templates.TemplateResponse(
-        request,
-        "partials/applications.html",
-        {"apps": app_list, "empty_hint": "APPS_JSON"},
-    )
-
-
-@app.get("/partials/lan-apps")
-async def lan_apps(request: Request):
-    app_list = await apps.get_lan_apps()
-    return templates.TemplateResponse(
-        request,
-        "partials/applications.html",
-        {"apps": app_list, "empty_hint": "LAN_APPS_JSON"},
     )
 
 
@@ -133,10 +105,9 @@ async def network_security(request: Request):
 
 @app.get("/partials/infrastructure")
 async def infrastructure(request: Request):
-    executions, proxmox_status, tasks, dns_stats, tunnel, npm_summary = await asyncio.gather(
+    executions, proxmox_status, dns_stats, tunnel, npm_summary = await asyncio.gather(
         n8n.get_recent_executions(),
         proxmox.get_status(),
-        vikunja.get_open_tasks(),
         adguard.get_stats(),
         cloudflare.get_tunnel_status(),
         npm.get_summary(),
@@ -164,13 +135,6 @@ async def infrastructure(request: Request):
             configured=proxmox._configured(),
             reachable=any(n["online"] for n in nodes),
             meta=f"{len(guests)} GUESTS" if nodes else None,
-        ),
-        _infra_service(
-            "VIKUNJA",
-            config.VIKUNJA_BASE_URL,
-            configured=vikunja._configured(),
-            reachable=bool(tasks),
-            meta=f"{len(tasks)} TAREAS" if tasks else None,
         ),
         _infra_service(
             "ADGUARD HOME",

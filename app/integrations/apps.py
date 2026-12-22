@@ -1,70 +1,74 @@
+"""Does each own app answer? Probed from homepanel itself, in the background,
+so pages never wait for a slow app and the answer doesn't depend on any other
+service being up."""
+
 import asyncio
-import time
+import ipaddress
+import logging
+from urllib.parse import urlsplit
 
 import httpx
 
-from app import config
+from app import links
+
+log = logging.getLogger(__name__)
+
+PROBE_SECONDS = 30
+
+# url -> whether it answered last time. A url not here hasn't been checked yet.
+_results: dict[str, bool] = {}
 
 
-def _configured() -> bool:
-    return bool(config.APPS or config.LAN_APPS)
-
-
-async def _probe(client: httpx.AsyncClient, app: dict) -> dict:
-    start = time.monotonic()
+def _is_ip(url: str) -> bool:
     try:
-        response = await client.get(app["url"], timeout=5, follow_redirects=True)
-        online = response.status_code < 500
-        ms = round((time.monotonic() - start) * 1000)
-    except httpx.HTTPError:
-        online = False
-        ms = None
-    return {
-        "name": app.get("name", ""),
-        "kind": app.get("kind", ""),
-        "url": app.get("url", "#"),
-        "online": online,
-        "ms": ms,
-    }
+        ipaddress.ip_address(urlsplit(url).hostname or "")
+    except ValueError:
+        return False
+    return True
 
 
-async def _check(entries: list[dict], *, verify: bool = True) -> list[dict]:
-    """Probe every entry concurrently.
-
-    Returns an empty list (rather than raising) when there is nothing to
-    check, so the dashboard can render a "no data" state.
-    """
-    if not entries:
-        return []
-
-    async with httpx.AsyncClient(verify=verify) as client:
-        return list(await asyncio.gather(*(_probe(client, entry) for entry in entries)))
+async def _probe(client: httpx.AsyncClient, url: str) -> bool:
+    try:
+        response = await client.get(url, timeout=5, follow_redirects=True)
+    except (httpx.HTTPError, httpx.InvalidURL):
+        return False
+    return response.status_code < 500
 
 
-async def get_apps() -> list[dict]:
-    """Check reachability of each app exposed through its public domain."""
-    return await _check(config.APPS)
+async def check(urls: list[str]) -> dict[str, bool]:
+    # Services reached by IP usually present a self-signed certificate, which
+    # would otherwise show as down. Names are verified.
+    async with httpx.AsyncClient() as by_name, httpx.AsyncClient(verify=False) as by_ip:
+        answers = await asyncio.gather(
+            *(_probe(by_ip if _is_ip(url) else by_name, url) for url in urls)
+        )
+    return dict(zip(urls, answers))
 
 
-def _inherit_from_apps(entry: dict) -> dict:
-    """Fill a LAN entry's name/kind from the matching APPS_JSON app, if any.
-
-    Lets LAN_APPS_JSON only carry the IP url for apps that already exist
-    by domain, so names and kinds are defined in one place.
-    """
-    wanted = entry.get("name", "").strip().lower()
-    match = next((a for a in config.APPS if a.get("name", "").strip().lower() == wanted), {})
-    return {
-        **entry,
-        "name": match.get("name") or entry.get("name", ""),
-        "kind": entry.get("kind") or match.get("kind", ""),
-    }
+async def probe_forever() -> None:
+    global _results
+    while True:
+        try:
+            _results = await check([app["url"] for app in links.load()["apps"]])
+        except Exception:
+            # One bad round must not stop the checks for good.
+            log.exception("could not check the apps")
+        await asyncio.sleep(PROBE_SECONDS)
 
 
-async def get_lan_apps() -> list[dict]:
-    """Check reachability of apps exposed by LAN IP (no internet round-trip).
+def states(apps: list[dict]) -> list[str]:
+    """"ok", "down" or "unknown", in the order of the apps."""
+    return [
+        "unknown" if app["url"] not in _results else "ok" if _results[app["url"]] else "down"
+        for app in apps
+    ]
 
-    TLS verification is off: services reached by IP usually present a
-    self-signed certificate, which would otherwise show as OFFLINE.
-    """
-    return await _check([_inherit_from_apps(e) for e in config.LAN_APPS], verify=False)
+
+def summary(app_states: list[str]) -> dict:
+    """The header badge. It only speaks about what was checked: the apps."""
+    down = app_states.count("down")
+    if down:
+        return {"css": "error", "text": f"{down} SIN RESPUESTA"}
+    if not app_states or "unknown" in app_states:
+        return {"css": "dim", "text": "SIN COMPROBAR"}
+    return {"css": "ok", "text": "APPS OK"}
