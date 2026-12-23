@@ -3,7 +3,8 @@
 {%- endmacro %}
 
 {% set icons = {
-  'logbook': ('book-open','4663da'), 'hermes': ('send','1083ce'),
+  'logbook': ('logbook','1f1f1f'), 'hermes': ('hermes.png','ffffff'),
+  'lionapp': ('lionapp','2e6b4e'),
   'vaultwarden': ('siVaultwarden','394257'), 'finanzas': ('chart-no-axes-combined','138759'),
   'tv': ('tv','8f4adb'), 'opengym': ('dumbbell','d4551b'), 'n8n': ('siN8n','d52f60'),
   'pulse': ('activity','087e82'), 'uptime kuma': ('siUptimekuma','28975f'),
@@ -27,7 +28,7 @@
      data-name="{{ item.name }}" data-search="{{ item.name }} {{ item.description }} {{ group }}"
      {% if state %}data-url="{{ item.url }}" data-alt="{{ item.alt_url }}"{% endif %}
      {% if item.description %}title="{{ item.description }}"{% endif %}>
-    <i class="logo" style="--c:#{{ color }}">{{ icon(symbol) }}</i>
+    <i class="logo" style="--c:#{{ color }}">{% if symbol.endswith('.png') %}<img src="/static/{{ symbol }}" alt="">{% else %}{{ icon(symbol) }}{% endif %}</i>
     <span>{{ item.name }}{% if state %}<small class="failure">! Sin respuesta</small><small class="pending">Sin comprobar</small>{% endif %}</span>
     {% if state %}<small class="only" hidden></small>{% endif %}
   </a>
