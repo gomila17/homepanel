@@ -1,59 +1,67 @@
+{% from "macros.html" import icon, tile %}
 <!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}homepanel{% endblock %}</title>
+  <title>homepanel · {{ 'Inicio' if page == 'home' else 'Estado' }}</title>
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="/static/theme.js?v={{ app_version }}"></script>
   <link rel="stylesheet" href="/static/style.css?v={{ app_version }}">
-  {% block head %}{% endblock %}
+  <noscript><style>#menu[hidden]{display:grid!important;position:static}#bar,#theme,#dots{display:none}nav{height:auto;flex-wrap:wrap}</style></noscript>
+  <script defer src="/static/app.js?v={{ app_version }}"></script>
 </head>
 <body>
-  <header class="console-header">
-    <div class="header-brand">
-      <div>
-        <div class="brand-title">HOMELAB <span class="sep">//</span> OPERATIONS CONSOLE</div>
-        <div class="brand-subtitle">PRIVATE INFRASTRUCTURE{% if location_label %} &middot; {{ location_label }}{% endif %}</div>
+  <header>
+    <nav aria-label="Principal">
+      <strong>{{ icon('house') }}<span>homepanel</span></strong>
+      <a href="/" {% if page == 'home' %}aria-current="page"{% endif %}>Inicio</a>
+      <a id="state" href="/estado" {% if page == 'status' %}aria-current="page"{% endif %}>Estado</a>
+      <div id="weather" data-refresh="/partials/weather" data-every="600">Tiempo…</div>
+      <time><span id="clock-time"></span><small id="clock-date"></small></time>
+      <button id="theme" aria-label="Apariencia" aria-controls="appearance" aria-expanded="false"></button>
+      <section id="appearance" hidden aria-label="Apariencia"></section>
+      {% if catalog.external %}
+      <button id="dots" aria-label="Enlaces externos" aria-controls="menu" aria-expanded="false"><i></i></button>
+      <div id="menu" hidden>
+        {% for link in catalog.external %}{{ tile(link) }}{% endfor %}
       </div>
-    </div>
-
-    <div class="header-status">
-      <span class="status-badge {{ badge.css }}" id="status-badge">
-        <span class="dot"></span><span id="status-text">{{ badge.text }}</span>
-      </span>
-    </div>
-
-    <nav class="header-nav">
-      <a href="/"{% if page == "home" %} aria-current="page"{% endif %}>INICIO</a>
-      <a href="/estado"{% if page == "status" %} aria-current="page"{% endif %}>ESTADO</a>
+      {% endif %}
     </nav>
-
-    <div class="header-clock">
-      <div>
-        <div class="header-label" id="clock-date">&mdash;</div>
-        <div class="clock-time" id="clock-time">--:--:--</div>
+  </header>
+  <main>
+    {% for error in catalog.errors %}
+      <p class="notice error">{{ error }}. Se usa la última versión buena.</p>
+    {% endfor %}
+    <div id="bar">
+      <div id="finder">
+        <label id="field">{{ icon('search') }}
+          <input type="search" aria-label="Buscar" aria-controls="results" autocomplete="off"
+                 placeholder="Buscar apps, enlaces o en Google">
+          <kbd>/</kbd>
+        </label>
+        <div id="results" hidden></div>
+        <span class="sr" role="status" id="selection"></span>
+      </div>
+      <div id="options" role="group" aria-label="Abrir por">
+        <span>Abrir por<b hidden>Solo la próxima</b></span>
+        {% for route in ['Principal','Dominio','IP'] %}
+          <button data-route="{{ route }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ route }}</button>
+        {% endfor %}
       </div>
     </div>
-
-    <div class="header-weather" data-refresh="/partials/weather" data-every="600"></div>
-  </header>
-
-  {% for error in catalog.errors %}
-  <div class="banner">{{ error }}. Se usa la &uacute;ltima versi&oacute;n buena.</div>
-  {% endfor %}
-
-  <div class="page-content">
     {% block content %}{% endblock %}
-  </div>
-
-  <footer class="app-footer">
-    <span>HOMEPANEL &middot; LOCAL &middot; ENLACES: {{ catalog.source }}</span>
-    <span>BUILD v{{ app_version }}</span>
-  </footer>
-
-  <script src="/static/app.js?v={{ app_version }}"></script>
+    <div id="grid" {% if page != 'home' %}hidden{% endif %}>
+      {% for group in catalog.groups %}
+      <section>
+        <h2>{{ icon({'Homelab':'server','Red y web':'network'}.get(group.name,'layers')) }}{{ group.name }}</h2>
+        <div class="tiles">
+          {% for app in group.apps %}{{ tile(app, group.name, states[app.number]) }}{% endfor %}
+        </div>
+      </section>
+      {% else %}<p>Sin aplicaciones configuradas.</p>{% endfor %}
+    </div>
+    <footer><span>Enlaces · {{ catalog.source }}</span><span>homepanel · v{{ app_version }}</span></footer>
+  </main>
 </body>
 </html>

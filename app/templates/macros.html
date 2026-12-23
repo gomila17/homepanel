@@ -1,0 +1,35 @@
+{% macro icon(name) -%}
+<svg aria-hidden="true"><use href="/static/icons.svg#{{ name }}"></use></svg>
+{%- endmacro %}
+
+{% set icons = {
+  'logbook': ('book-open','4663da'), 'hermes': ('send','1083ce'),
+  'vaultwarden': ('siVaultwarden','394257'), 'finanzas': ('chart-no-axes-combined','138759'),
+  'tv': ('tv','8f4adb'), 'opengym': ('dumbbell','d4551b'), 'n8n': ('siN8n','d52f60'),
+  'pulse': ('activity','087e82'), 'uptime kuma': ('siUptimekuma','28975f'),
+  'portainer': ('siPortainer','127cc2'), 'nginx proxy manager': ('siNginxproxymanager','b64eae'),
+  'adguard': ('siAdguard','458638'), 'proxmox': ('siProxmox','e3670b'),
+  'router vodafone': ('siVodafone','d72730'), 'punto de acceso': ('wifi','2668cc'),
+  'web cv': ('globe','7454cf'), 'github': ('siGithub','202330'), 'gmail': ('siGmail','d63a31'),
+  'drive': ('siGoogledrive','168b54'), 'claude': ('siClaude','ca623e'),
+  'chatgpt': ('siOpenai','137866'), 'cloudflare': ('siCloudflare','d97000'),
+  'tailscale': ('siTailscale','343741'), 'discord': ('siDiscord','5063dc'),
+  'telegram': ('siTelegram','168cce'), 'linkedin': ('siLinkedin','096eb2')
+} %}
+{% set aliases = {'wealthfolio':'finanzas', 'dispatcharr':'tv', 'google drive':'drive',
+                  'adguard home':'adguard', 'npm':'nginx proxy manager'} %}
+
+{% macro tile(item, group='', state='') %}
+  {% set key = item.name.lower().split(' (')[0] %}
+  {% set key = 'proxmox' if key.startswith('proxmox ') else aliases.get(key,key) %}
+  {% set symbol, color = icons.get(key, ('layout-grid','596574')) %}
+  <a class="tile {{ state }}" href="{{ item.url }}" target="_blank" rel="noopener"
+     data-name="{{ item.name }}" data-search="{{ item.name }} {{ item.description }} {{ group }}"
+     {% if state %}data-url="{{ item.url }}" data-alt="{{ item.alt_url }}"{% endif %}
+     {% if item.description %}title="{{ item.description }}"{% endif %}>
+    <i class="logo" style="--c:#{{ color }}">{{ icon(symbol) }}</i>
+    <span>{{ item.name }}{% if state %}<small class="failure">! Sin respuesta</small><small class="pending">Sin comprobar</small>{% endif %}</span>
+    {% if state %}<small class="only" hidden></small>{% endif %}
+  </a>
+  {% if item.alt_url %}<noscript><a href="{{ item.alt_url }}" target="_blank" rel="noopener">{{ item.name }} · Alternativa</a></noscript>{% endif %}
+{% endmacro %}

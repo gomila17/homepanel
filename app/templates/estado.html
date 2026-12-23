@@ -1,26 +1,13 @@
 {% extends "base.html" %}
-
-{% block title %}homepanel &middot; estado{% endblock %}
-
 {% block content %}
-<main>
+  <h1>Estado</h1>
   {% if pulse %}
-  <div data-refresh="/partials/status" data-every="30">{% include "partials/status.html" %}</div>
+    <div data-refresh="/partials/status" data-every="30">{% include "partials/status.html" %}</div>
   {% else %}
-  <div class="console-grid console-grid-single">
-    <section class="panel">
-      <p class="muted">Pulse sin configurar: faltan PULSE_BASE_URL o el fichero del token.</p>
-    </section>
-  </div>
+    <p class="notice warn">Pulse sin configurar. Faltan la dirección o el fichero del token.</p>
   {% endif %}
-
-  <div class="console-grid console-grid-single">
-    <section class="panel">
-      <div class="panel-header"><span class="label">RED</span></div>
-      <div id="network-security" class="panel-body" data-refresh="/partials/network-security" data-every="30">
-        <p class="muted">Cargando&hellip;</p>
-      </div>
-    </section>
-  </div>
-</main>
+  <article>
+    <h2>Red y seguridad</h2>
+    <div id="network-security" data-refresh="/partials/network-security" data-every="30">Cargando…</div>
+  </article>
 {% endblock %}

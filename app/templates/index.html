@@ -1,49 +1,6 @@
 {% extends "base.html" %}
-
 {% block content %}
-<main>
-  <div class="search-bar">
-    <label class="search-label" for="search-input">SEARCH //</label>
-    <input type="text" id="search-input" class="search-input" placeholder="App, enlace o b&uacute;squeda" autocomplete="off">
-    <span class="search-hint" id="search-hint">/ PARA BUSCAR</span>
-  </div>
-
-  {% if catalog.external %}
-  <nav class="external-bar" aria-label="Enlaces externos">
-    {% for link in catalog.external %}
-    <a href="{{ link.url }}" target="_blank" rel="noopener" class="external-link" data-search="{{ link.name | lower }}" data-name="{{ link.name }}">
-      <span class="external-mark" aria-hidden="true">{{ link.name[:2] }}</span>{{ link.name }}
-    </a>
-    {% endfor %}
-  </nav>
-  {% endif %}
-
-  {% for group in catalog.groups %}
-  <section class="panel app-group">
-    <div class="panel-header"><span class="label">{{ group.name | upper }}</span></div>
-    <div class="tiles">
-      {% for app in group.apps %}
-      <div class="tile {{ states[app.number] }}" data-url="{{ app.url }}" data-name="{{ app.name }}"
-           data-search="{{ (app.name ~ ' ' ~ app.description ~ ' ' ~ group.name) | lower }}">
-        <a class="tile-main" href="{{ app.url }}" target="_blank" rel="noopener">
-          <span class="tile-name">{{ app.name }}</span>
-          <span class="tile-description">{{ app.description }}</span>
-          <span class="tile-down">SIN RESPUESTA</span>
-        </a>
-        <span class="tile-dot" aria-hidden="true"></span>
-        {% if app.alt_url %}
-        <a class="tile-alt" href="{{ app.alt_url }}" target="_blank" rel="noopener" title="Abrir {{ app.name }} por IP">IP</a>
-        {% endif %}
-      </div>
-      {% endfor %}
-    </div>
-  </section>
-  {% else %}
-  <section class="panel"><p class="muted">Sin aplicaciones configuradas (apps.json o APPS_JSON en .env).</p></section>
-  {% endfor %}
-
   {% if pulse %}
-  <div class="panel" data-refresh="/partials/strip" data-every="30">{% include "partials/strip.html" %}</div>
+  <div data-refresh="/partials/strip" data-every="30">{% include "partials/strip.html" %}</div>
   {% endif %}
-</main>
 {% endblock %}

@@ -1,31 +1,32 @@
+{% from "macros.html" import icon %}
 {% if pulse %}
-<div class="strip">
-  <a href="/estado">
-    <span class="header-label">M&Aacute;QUINAS</span>
-    {% set guests = pulse.hosts | map(attribute="guests") | sum(start=[]) %}
-    {% if pulse.hosts and pulse.hosts | selectattr("current") | list | length == pulse.hosts | length %}
-    <span class="strip-value">{{ pulse.hosts | length }} hosts &middot; {{ guests | selectattr("css", "equalto", "ok") | list | length }}/{{ guests | length }} guests en marcha</span>
+<a id="summary" href="/estado">
+  {% if pulse.all_failed %}
+    <b class="warn">{{ icon('circle-alert') }} Pulse · {{ (pulse.attention | selectattr('level','equalto','warning') | map(attribute='title') | first) | default('Sin datos') }}{% if pulse.last %} · Último dato {{ pulse.last }}{% endif %}</b>
+  {% else %}
+    {% set incidents = pulse.incidents %}
+    {% if not incidents.ok %}
+      <b class="warn">{{ icon('circle-alert') }} Incidencias sin datos actuales</b>
+    {% elif incidents.open %}
+      <b class="error">{{ icon('circle-alert') }} {{ incidents.open|length }} incidencia{{ 's' if incidents.open|length != 1 }} · {{ incidents.open[0].name }}</b>
+    {% elif pulse.attention %}
+      {% set item = pulse.attention[0] %}
+      <b class="{{ 'error' if item.level == 'problem' else 'warn' }}">{{ icon('circle-alert') }} {{ item.title }}</b>
     {% else %}
-    <span class="strip-value dim">sin dato actual{% if pulse.last %} &middot; {{ pulse.last }}{% endif %}</span>
+      <b class="ok">{{ icon('circle-check') }} Sin incidencias</b>
+
     {% endif %}
-  </a>
-  <a href="/estado">
-    <span class="header-label">INCIDENCIAS</span>
-    {% if pulse.incidents.open %}
-    <span class="strip-value error">{{ pulse.incidents.open | length }} abierta{{ "s" if pulse.incidents.open | length > 1 }} &middot; {{ pulse.incidents.open[0].name }}</span>
-    {% elif pulse.incidents.ok %}
-    <span class="strip-value ok">ninguna abierta</span>
-    {% else %}
-    <span class="strip-value dim">sin datos</span>
-    {% endif %}
-  </a>
-  <a href="/estado">
-    <span class="header-label">CONSUMO</span>
-    {% if pulse.energy.power_w is not none %}
-    <span class="strip-value">{{ pulse.energy.power_w }} W ahora &middot; {{ pulse.energy.today }} kWh hoy</span>
-    {% else %}
-    <span class="strip-value dim">sin dato actual{% if pulse.energy.last %} &middot; {{ pulse.energy.last }}{% endif %}</span>
-    {% endif %}
-  </a>
-</div>
+    {% set guests = pulse.hosts | map(attribute='guests') | sum(start=[]) %}
+    <b>{{ icon('server') }}
+      {% if pulse.hosts and not pulse.hosts | rejectattr('current') | list %}
+        {{ pulse.hosts|length }} hosts · {{ guests | selectattr('css','equalto','ok') | list | length }}/{{ guests|length }} activas
+      {% else %}Máquinas sin dato actual {{ pulse.last }}{% endif %}
+    </b>
+    <b>{{ icon('zap') }}
+      {% if pulse.energy.power_w is not none %}{{ pulse.energy.power_w }} W · {{ pulse.energy.today }} kWh hoy
+      {% else %}Consumo sin dato actual {{ pulse.energy.last }}{% endif %}
+    </b>
+  {% endif %}
+  <span>Ver estado →</span>
+</a>
 {% endif %}
