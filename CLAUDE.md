@@ -15,8 +15,10 @@ See `README.md` for what this project is, the stack, and local dev setup. This f
 
 ## Design reference
 
-- `.local/Operations Console.dc.html` (gitignored, not tracked) is the visual mockup being matched for styling work. Read it directly when asked to match "the design".
-- Match colors/spacing/typography closely, but don't invent fake data to fill a UI slot that has no real data source yet (e.g. a health aggregator that doesn't exist) — leave it static/placeholder and say so, rather than fabricating numbers that look live.
+- Órbita uses a fixed-order icon grid, a compact summary above the apps, a nine-dot external launcher and a search overlay on both pages. Keep the 17-item sample visible at desktop sizes without scrolling. Use synthetic data for previews.
+- Default to dark Grafito. Define palettes in `app/static/theme.js` (loaded before paint), use the shared CSS variables and keep Manrope and all icons local. The sprite combines Lucide and Simple Icons. Their licenses and Manrope's are in `app/static/`.
+- Use native links. Selecting a host type affects just the next app. Preserve the only available address and show a label if it differs from the selection. Keep the keyboard shortcuts and never move tiles during search.
+- Preserve the live source's unknown, stale and error states. Never supply placeholder readings in production.
 
 ## Local dev server
 

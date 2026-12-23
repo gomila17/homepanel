@@ -110,3 +110,25 @@ def test_app_states(config_dir, monkeypatch):
     assert data["badge"] == {"css": "error", "text": "1 SIN RESPUESTA"}
     monkeypatch.setattr(apps, "_results", {APP["url"]: True})
     assert client.get("/api/apps").json()["badge"]["css"] == "ok"
+
+
+@pytest.mark.parametrize("path", ["/", "/estado"])
+def test_orbita_search_catalog_and_local_assets(config_dir, path):
+    alternative = APP["accesses"][0]["url"]
+    write(config_dir, "apps.json", [{**APP, "url": alternative, "accesses": [{"url": APP["url"]}]}])
+    write(config_dir, "externos.json", [{"name": "Externo", "url": APP["url"]}])
+    html = client.get(path).text
+    assert f'data-url="{alternative}" data-alt="{APP["url"]}"' in html
+    assert 'id="menu" hidden' in html and 'data-name="Externo"' in html
+    assert 'href="/static/icons.svg#layout-grid"' in html
+    assert html.index("/static/theme.js") < html.index("/static/style.css")
+    assert "fonts.googleapis" not in html
+
+
+def test_down_app_remains_a_native_link(config_dir, monkeypatch):
+    write(config_dir, "apps.json", [{**APP, "accesses": []}])
+    monkeypatch.setattr(apps, "_results", {APP["url"]: False})
+    html = client.get("/").text
+    assert f'<a class="tile down" href="{APP["url"]}"' in html
+    assert "Sin respuesta" in html
+    assert 'id="dots"' not in html

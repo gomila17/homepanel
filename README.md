@@ -9,7 +9,7 @@ Homepage cubre bien los enlaces, pero no dice de un vistazo cómo está el homel
 ## Stack
 
 - **Backend**: Python + [FastAPI](https://fastapi.tiangolo.com/)
-- **Frontend**: server-rendered con Jinja2 y un único fichero de JavaScript (sin SPA ni build)
+- **Frontend**: server-rendered con Jinja2 y JavaScript sin dependencias (sin SPA ni build)
 
 Elegido para minimizar dependencias y footprint, manteniendo el código legible.
 
@@ -22,18 +22,20 @@ Elegido para minimizar dependencias y footprint, manteniendo el código legible.
 
 ## Pantallas
 
-- **Inicio** (`/`): buscador, enlaces externos y las apps propias, cada una con un punto que dice si responde.
+- **Inicio** (`/`): buscador, resumen y apps agrupadas. Las que no responden muestran un aviso. El botón de nueve puntos abre los enlaces externos.
 - **Estado** (`/estado`): lo que va mal, los dos hosts Proxmox y sus máquinas, consumo, incidencias y red. Sin Pulse configurado, solo la red.
 
 Pulse se configura con `PULSE_BASE_URL` y un token de solo lectura ([DEPLOYMENT.md](DEPLOYMENT.md#conectar-pulse)).
 
-El rediseño completo y lo que queda por hacer está en [docs/rediseno/](docs/rediseno/propuesta.md).
+Escribe para buscar o pulsa `/`. Usa las flechas para elegir, Intro para abrir, Mayús+Intro para la alternativa y Esc para cerrar. Sin coincidencias, Intro busca en Google. El selector Dominio/IP se aplica a la siguiente app. Si la dirección elegida no existe, se indica la disponible.
+
+El botón de apariencia permite combinar Grafito, Azul, Bosque y Terracota con el modo claro, oscuro o del sistema. El navegador recuerda la preferencia. El valor inicial es Grafito oscuro.
 
 ## Enlaces
 
 Dos ficheros en `/etc/homepanel/` (o en `HOMEPANEL_CONFIG_DIR`), fuera del repositorio. Se releen solos al cambiar.
 
-`apps.json`, en el formato que exporta el lanzador de Logbook (el primer elemento de `accesses` es el botón `IP`):
+`apps.json`, en el formato que exporta el lanzador de Logbook (el primer elemento de `accesses` es la dirección alternativa):
 
 ```json
 [
