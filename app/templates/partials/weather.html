@@ -1,4 +1,7 @@
+{% from "macros.html" import icon %}
 {% if weather %}
-<div class="header-label">{{ weather.location }}</div>
-<div class="stat-value">{{ weather.temp }}&deg;C &middot; {{ weather.condition }}</div>
+  {{ icon('cloud-sun') }} {{ weather.temp }} °C
+  <span>{{ weather.condition | capitalize }} · {{ weather.location | title }}</span>
+{% else %}
+  {{ icon('cloud-sun') }} —<span>Sin datos</span>
 {% endif %}

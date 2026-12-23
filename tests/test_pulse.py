@@ -196,3 +196,13 @@ def test_without_token_only_the_network_panel_stays(monkeypatch):
     monkeypatch.setattr(config, "PULSE_TOKEN_FILE", "/nonexistent")
     html = client.get("/estado").text
     assert "Pulse sin configurar" in html and "network-security" in html and "ATENCI" not in html
+
+
+def test_summary_distinguishes_outage_from_recovery():
+    refresh(incidents=[incident("i", "Servicio")])
+    summary = client.get("/partials/strip").text
+    assert "1 incidencia" in summary and "Servicio" in summary
+    refresh(status=503)
+    summary = client.get("/partials/strip").text
+    assert "Pulse" in summary and "Último dato" in summary
+    assert "Sin incidencias" not in summary
